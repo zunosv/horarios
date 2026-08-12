@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Horarios — Texaco Aeropuerto</title>
+<style>
+:root{
+  --red:#C8102E;--dark:#12132a;--sidebar-w:240px;
+  --light:#f0f2f7;--gold:#F9A825;--green:#2E7D32;--purple:#6A1B9A;
+  --libre-bg:#4FC3F7;--libre-text:#01579B;--vaca-bg:#FFCC02;--vaca-text:#5D4037;
+  --aux-bg:#FF8C00;--jp-bg:#C8102E;
+  --accent-pst:#C8102E;--accent-tda:#F9A825;--accent-mtto:#2E7D32;--accent-adm:#6A1B9A;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--light);display:flex;height:100vh;overflow:hidden;}
+
+/* ── SIDEBAR ── */
+#sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);height:100vh;background:var(--dark);display:flex;flex-direction:column;transition:width .22s,min-width .22s;overflow:hidden;z-index:100;border-right:1px solid #2a2d4a;}
+#sidebar.collapsed{width:56px;min-width:56px;}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:16px 14px 12px;border-bottom:1px solid #2a2d4a;flex-shrink:0;}
+.sb-logo-text{font-size:15px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;}
+.sb-logo-text span{color:var(--red);}
+.sb-toggle{margin-left:auto;background:none;border:none;cursor:pointer;color:#888;padding:2px;flex-shrink:0;}
+#sidebar.collapsed .sb-logo-text,#sidebar.collapsed .sb-section{display:none;}
+#sidebar.collapsed .sb-toggle{margin-left:0;}
+.sb-section{padding:10px 8px 4px;font-size:9px;font-weight:700;letter-spacing:1.5px;color:#4a4d70;text-transform:uppercase;white-space:nowrap;}
+.sb-item{display:flex;align-items:center;gap:10px;padding:9px 14px;cursor:pointer;border-radius:6px;margin:2px 6px;color:#c8cbe8;border:none;background:none;width:calc(100% - 12px);text-align:left;white-space:nowrap;overflow:hidden;position:relative;transition:all .15s;}
+.sb-item:hover{background:#1e2245;color:#fff;}
+.sb-item.active{background:#252848;color:#fff;}
+.sb-item svg{flex-shrink:0;}
+.sb-item .lbl{font-size:12px;font-weight:600;overflow:hidden;}
+.sb-item .acc{width:3px;height:70%;position:absolute;left:0;border-radius:0 3px 3px 0;opacity:0;transition:opacity .15s;}
+.sb-item.active .acc{opacity:1;}
+#sidebar.collapsed .lbl{display:none;}
+#sidebar.collapsed .sb-item{justify-content:center;padding:9px 0;}
+.sb-item.nav-pst.active{border-left:3px solid var(--accent-pst);}
+.sb-item.nav-tda.active{border-left:3px solid var(--accent-tda);}
+.sb-item.nav-mtto.active{border-left:3px solid var(--accent-mtto);}
+.sb-item.nav-adm.active{border-left:3px solid var(--accent-adm);}
+.sb-spacer{flex:1;}
+.sb-bottom{padding:8px;border-top:1px solid #2a2d4a;}
+
+/* ── MAIN ── */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{background:#fff;border-bottom:1px solid #dde0ea;padding:0 18px;display:flex;align-items:center;gap:12px;height:52px;flex-shrink:0;flex-wrap:wrap;}
+.tb-sep{width:1px;height:22px;background:#dde;flex-shrink:0;}
+.tb-title{font-size:13px;font-weight:700;color:var(--dark);display:flex;align-items:center;gap:6px;}
+.spacer{flex:1;}
+label.fl{font-size:11px;color:#777;font-weight:600;white-space:nowrap;}
+input[type=text],input[type=month],input[type=number],input[type=time],select{
+  padding:5px 8px;border:1.5px solid #dde0ea;border-radius:5px;font-size:12px;background:#fff;outline:none;color:#222;}
+input:focus,select:focus{border-color:var(--red);}
+input[type=number]{width:52px;}
+input[type=time]{width:84px;}
+.toolbar{background:#f8f9fc;border-bottom:1px solid #dde0ea;padding:7px 18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0;}
+.tb-s{width:1px;height:22px;background:#dde;}
+
+.btn{padding:6px 13px;border-radius:5px;border:none;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .15s;white-space:nowrap;}
+.btn-red{background:var(--red);color:#fff;}.btn-red:hover{background:#a50024;}
+.btn-dark{background:var(--dark);color:#fff;}.btn-dark:hover{background:#0a0b1a;}
+.btn-outline{background:#fff;color:#333;border:1.5px solid #ccc;}.btn-outline:hover{background:var(--light);}
+.btn-green{background:var(--green);color:#fff;}.btn-green:hover{background:#1b5e20;}
+.btn-blue{background:#0d47a1;color:#fff;}.btn-blue:hover{background:#0a3575;}
+.btn-sm{padding:5px 10px;font-size:11px;}
+
+#content{flex:1;overflow:auto;padding:14px 18px 32px;}
+.sched-title{text-align:center;font-size:13px;font-weight:800;letter-spacing:.8px;color:var(--dark);margin-bottom:2px;}
+.sched-sub{text-align:center;font-size:11px;color:#666;margin-bottom:10px;}
+
+/* ── TABLE ── */
+table.sched{border-collapse:collapse;font-size:11px;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.09);}
+table.sched th,table.sched td{border:1px solid #c8ccd8;text-align:center;padding:3px 4px;white-space:nowrap;}
+.h-main{background:var(--dark);color:#fff;font-weight:700;font-size:11px;}
+.h-date{background:#f4f5fa;color:#333;font-size:11px;font-weight:700;}
+tr.turno-hdr td{background:#1e2038;color:#fff;font-weight:800;font-size:11px;text-align:center;padding:5px;}
+td.name-cell{text-align:left;font-weight:600;font-size:11px;padding:3px 7px;min-width:165px;max-width:210px;white-space:normal;word-break:break-word;}
+td.role-cell{min-width:50px;}
+.role-jp{background:var(--jp-bg);color:#fff;font-weight:800;font-size:9px;padding:1px 5px;border-radius:3px;}
+.role-aux{background:var(--aux-bg);color:#fff;font-weight:800;font-size:9px;padding:1px 5px;border-radius:3px;}
+.role-caj{background:#e3eefa;color:#1565C0;font-weight:700;font-size:9px;padding:1px 5px;border-radius:3px;border:1px solid #90caf9;}
+.role-normal{background:#f3e5f5;color:#6A1B9A;font-weight:700;font-size:9px;padding:1px 5px;border-radius:3px;border:1px solid #ce93d8;}
+
+/* Day cells — click mode */
+td.day-cell{cursor:pointer;min-width:42px;font-weight:700;font-size:11px;}
+td.day-cell:hover{filter:brightness(.84);}
+.is-sun{background-color:rgba(200,16,46,.06)!important;}
+td.ac{min-width:26px!important;width:26px;padding:2px!important;}
+.del-btn{background:none;border:none;cursor:pointer;color:#ccc;font-size:14px;line-height:1;transition:color .12s;}
+.del-btn:hover{color:var(--red);}
+
+/* Status colours */
+.s-t1,.s-t2,.s-t3{background:#fff;color:#222;}
+.s-libre{background:var(--libre-bg);color:var(--libre-text);font-weight:800;}
+.s-vaca{background:var(--vaca-bg);color:var(--vaca-text);font-weight:800;}
+.s-t2tienda{background:#FF8C00;color:#fff;font-weight:800;font-size:9px;}
+.s-tda{background:#fff8e1;color:#7d5a00;}
+.s-mtto{background:#e8f5e9;color:#1b5e20;font-size:10px;}
+.s-adm{background:#f3e5f5;color:#4a0072;font-size:10px;}
+.s-custom{background:#e3f2fd;color:#0d47a1;}
+.s-hora{background:#e8f5e9;color:#1b5e20;font-size:9px;font-weight:700;}
+
+/* ── Hora-range cell (inline editor for MTTO/ADM) ── */
+td.day-cell.hora-mode{cursor:default;padding:1px 2px;min-width:72px;}
+td.day-cell.hora-mode:hover{filter:none;}
+.hora-inp{width:100%;font-size:9px;font-weight:700;border:none;background:transparent;text-align:center;color:inherit;cursor:pointer;outline:none;}
+.hora-inp:focus{background:#fff;border-radius:3px;box-shadow:inset 0 0 0 1px #aaa;}
+
+/* apply-all row */
+.apply-row td{background:#f0f4ff;border-top:2px solid #c5d3f5;}
+.apply-row .apply-label{font-size:10px;color:#3949ab;font-weight:700;text-align:left;padding:4px 7px;}
+.apply-inp{width:62px;font-size:10px;padding:2px 4px;border:1.5px solid #90caf9;border-radius:4px;background:#fff;color:#0d47a1;font-weight:700;}
+.apply-btn{font-size:9px;padding:2px 8px;background:#3949ab;color:#fff;border:none;border-radius:4px;cursor:pointer;font-weight:700;}
+.apply-btn:hover{background:#283593;}
+
+/* ── CONTEXT MENU ── */
+#ctx-menu{position:fixed;background:#fff;border:1.5px solid #dde;border-radius:9px;box-shadow:0 6px 24px rgba(0,0,0,.15);z-index:9999;display:none;min-width:168px;overflow:hidden;}
+.ctx-item{padding:8px 14px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:600;transition:background .1s;}
+.ctx-item:hover{background:#f5f5f5;}
+.ctx-sep{height:1px;background:#eee;}
+.ctx-dot{width:11px;height:11px;border-radius:3px;flex-shrink:0;}
+
+/* ── MODALS ── */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:10000;align-items:center;justify-content:center;}
+.modal-ov.open{display:flex;}
+.modal{background:#fff;border-radius:12px;padding:24px 24px 16px;min-width:320px;max-width:500px;width:90vw;box-shadow:0 8px 40px rgba(0,0,0,.2);max-height:90vh;overflow-y:auto;}
+.modal h2{font-size:14px;font-weight:800;color:var(--dark);margin-bottom:14px;display:flex;align-items:center;gap:7px;}
+.mf{margin-bottom:11px;}
+.mf label{display:block;font-size:11px;font-weight:700;color:#666;margin-bottom:3px;}
+.mf input,.mf select{width:100%;padding:7px 9px;font-size:13px;border:1.5px solid #ccc;border-radius:6px;}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;}
+.info-box{background:#e8f0fe;border-radius:7px;padding:10px 13px;font-size:11px;color:#174ea6;margin-bottom:12px;line-height:1.6;}
+.migrate-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+/* autocomplete */
+.ac-wrap{position:relative;}
+.ac-list{position:absolute;top:100%;left:0;right:0;background:#fff;border:1.5px solid #ccc;border-top:none;border-radius:0 0 7px 7px;z-index:200;max-height:160px;overflow-y:auto;box-shadow:0 4px 16px rgba(0,0,0,.12);}
+.ac-item{padding:7px 10px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:7px;transition:background .1s;}
+.ac-item:hover{background:#f0f4ff;}
+.ac-item .ac-r{font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;background:#e3eefa;color:#1565C0;}
+.ac-item .ac-n{font-weight:600;color:#222;}
+.ac-item mark{background:#fff3b0;border-radius:2px;font-weight:800;color:inherit;}
+
+/* emp db */
+.empdb-list{max-height:240px;overflow-y:auto;border:1.5px solid #eee;border-radius:7px;margin-top:8px;}
+.empdb-row{display:flex;align-items:center;gap:7px;padding:6px 10px;border-bottom:1px solid #f0f0f0;font-size:12px;}
+.empdb-row:last-child{border-bottom:none;}
+.empdb-row .en{flex:1;font-weight:600;}
+.empdb-del{background:none;border:none;cursor:pointer;color:#bbb;font-size:14px;transition:color .12s;}
+.empdb-del:hover{color:var(--red);}
+.empdb-add{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;}
+.empdb-add input,.empdb-add select{flex:1;min-width:110px;}
+
+@media print{
+  #sidebar,#main>.topbar,#main>.toolbar,#ctx-menu,.del-btn,.ac,.modal-ov,.apply-row{display:none!important;}
+  #content{padding:0;overflow:visible;}
+  body,#main{display:block;height:auto;overflow:visible;}
+  table.sched{box-shadow:none;font-size:9px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════ SIDEBAR ══════ -->
+<nav id="sidebar">
+  <div class="sb-logo">
+    <svg width="28" height="28" viewBox="0 0 28 28" style="flex-shrink:0"><rect width="28" height="28" rx="6" fill="#C8102E"/><text x="4" y="20" font-family="Arial" font-weight="900" font-size="14" fill="#fff">TX</text></svg>
+    <span class="sb-logo-text">Texaco<span>SV</span></span>
+    <button class="sb-toggle" onclick="toggleSB()">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="sb-section">Horarios</div>
+
+  <button class="sb-item nav-pst active" id="nav-pst" onclick="switchTab('pst',this)">
+    <div class="acc" style="background:var(--accent-pst)"></div>
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 22V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><line x1="3" y1="22" x2="15" y2="22"/><path d="M15 8h2a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2V9l-2-2"/><rect x="5" y="8" width="6" height="5" rx="1"/></svg>
+    <span class="lbl">Pista</span>
+  </button>
+
+  <button class="sb-item nav-tda" id="nav-tda" onclick="switchTab('tda',this)">
+    <div class="acc" style="background:var(--accent-tda)"></div>
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span class="lbl">Tienda</span>
+  </button>
+
+  <button class="sb-item nav-mtto" id="nav-mtto" onclick="switchTab('mtto',this)">
+    <div class="acc" style="background:var(--accent-mtto)"></div>
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+    <span class="lbl">MTTO</span>
+  </button>
+
+  <button class="sb-item nav-adm" id="nav-adm" onclick="switchTab('adm',this)">
+    <div class="acc" style="background:var(--accent-adm)"></div>
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+    <span class="lbl">Admin</span>
+  </button>
+
+  <div class="sb-section" style="margin-top:4px">Herramientas</div>
+
+  <button class="sb-item" onclick="openMigrateModal()">
+    <div class="acc" style="background:#0d47a1"></div>
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="1 4 1 10 7 10"/><polyline points="23 20 23 14 17 14"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>
+    <span class="lbl">Migrar quincena</span>
+  </button>
+
+  <button class="sb-item" onclick="openEmpDB()">
+    <div class="acc" style="background:#555"></div>
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <span class="lbl">Empleados</span>
+  </button>
+
+  <div class="sb-spacer"></div>
+  <div class="sb-bottom">
+    <button class="sb-item" onclick="window.print()">
+      <div class="acc" style="background:#555"></div>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      <span class="lbl">Imprimir</span>
+    </button>
+    <button class="sb-item" onclick="exportCSV()">
+      <div class="acc" style="background:#555"></div>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span class="lbl">Exportar CSV</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ══════ MAIN ══════ -->
+<div id="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="tb-title" id="tb-title">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.2"><path d="M3 22V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><line x1="3" y1="22" x2="15" y2="22"/></svg>
+      <span id="tb-lbl">Pista</span>
+    </div>
+    <div class="tb-sep"></div>
+    <label class="fl">Estación:</label>
+    <input type="text" id="station" value="TEXACO AEROPUERTO" style="min-width:170px">
+    <div class="tb-sep"></div>
+    <label class="fl">Mes:</label>
+    <input type="month" id="month-picker" value="2026-07">
+    <label class="fl">Días:</label>
+    <input type="number" id="d-start" value="16" min="1" max="31">
+    <label class="fl">al</label>
+    <input type="number" id="d-end" value="31" min="1" max="31">
+    <button class="btn btn-red btn-sm" onclick="rerender()">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      Actualizar
+    </button>
+    <div class="spacer"></div>
+    <button class="btn btn-blue btn-sm" onclick="openMigrateModal()">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><polyline points="23 20 23 14 17 14"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>
+      Migrar quincena
+    </button>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <button class="btn btn-dark btn-sm" onclick="openAddModal()">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Agregar empleado
+    </button>
+    <button class="btn btn-outline btn-sm" onclick="openEmpDB()">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      Base de empleados
+    </button>
+    <!-- Hora quick-set (visible only for mtto/adm) -->
+    <div id="hora-toolbar" style="display:none;align-items:center;gap:6px">
+      <div class="tb-s"></div>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <label class="fl" style="color:#2E7D32">Horario rápido:</label>
+      <input type="time" id="h-from" value="09:00">
+      <label class="fl">a</label>
+      <input type="time" id="h-to" value="17:00">
+      <button class="btn btn-sm" style="background:#2E7D32;color:#fff" onclick="applyHoraAll()">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        Aplicar a todos los días
+      </button>
+      <label class="fl" style="color:#888">· o clic en celda para editar individual</label>
+    </div>
+  </div>
+
+  <div id="content"></div>
+</div>
+
+<!-- ══════ CONTEXT MENU (pista/tda) ══════ -->
+<div id="ctx-menu">
+  <div class="ctx-item" onclick="setS('T1')"><span class="ctx-dot" style="background:#eee;border:1px solid #aaa"></span>T1 — Turno 1</div>
+  <div class="ctx-item" onclick="setS('T2')"><span class="ctx-dot" style="background:#eee;border:1px solid #aaa"></span>T2 — Turno 2</div>
+  <div class="ctx-item" onclick="setS('T3')"><span class="ctx-dot" style="background:#eee;border:1px solid #aaa"></span>T3 — Turno 3</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" onclick="setS('LIBRE')"><span class="ctx-dot" style="background:var(--libre-bg)"></span>Libre</div>
+  <div class="ctx-item" onclick="setS('VACA.')"><span class="ctx-dot" style="background:var(--vaca-bg)"></span>Vacaciones</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" onclick="setS('T2 TIENDA')"><span class="ctx-dot" style="background:#FF8C00"></span>T2 Tienda</div>
+  <div class="ctx-item" onclick="setS('9-5PM')"><span class="ctx-dot" style="background:#e3f2fd;border:1px solid #90caf9"></span>9-5PM</div>
+  <div id="ctx-tda" style="display:none"><div class="ctx-sep"></div><div class="ctx-item" onclick="setS('TDA')"><span class="ctx-dot" style="background:#fff8e1;border:1px solid #ffe082"></span>Tienda</div></div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" onclick="clearCell()" style="color:#c00"><span class="ctx-dot" style="background:#fff;border:1px solid #ccc"></span>Limpiar</div>
+</div>
+
+<!-- ══════ ADD EMPLOYEE ══════ -->
+<div class="modal-ov" id="add-modal">
+  <div class="modal">
+    <h2>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Agregar empleado
+    </h2>
+    <div class="mf">
+      <label>Nombre</label>
+      <div class="ac-wrap">
+        <input type="text" id="new-name" placeholder="Buscar o escribir nombre…" autocomplete="off" oninput="acSearch(this.value)">
+        <div class="ac-list" id="ac-list" style="display:none"></div>
+      </div>
+    </div>
+    <div class="mf"><label>Rol</label><select id="new-role"></select></div>
+    <div class="mf" id="mf-turno"><label>Turno</label><select id="new-turno"></select></div>
+    <!-- Hora range — shown for mtto/adm -->
+    <div class="mf" id="mf-hora" style="display:none">
+      <label>Horario (entrada – salida)</label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input type="time" id="new-hora-from" value="09:00" style="width:90px">
+        <span style="color:#888;font-size:12px">a</span>
+        <input type="time" id="new-hora-to" value="17:00" style="width:90px">
+      </div>
+    </div>
+    <div class="mf" id="mf-defstatus">
+      <label>Estado inicial todos los días</label>
+      <select id="new-default-status"></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('add-modal')">Cancelar</button>
+      <button class="btn btn-red" onclick="addEmployee()">Agregar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ MIGRATE ══════ -->
+<div class="modal-ov" id="migrate-modal">
+  <div class="modal">
+    <h2>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d47a1" stroke-width="2.2"><polyline points="1 4 1 10 7 10"/><polyline points="23 20 23 14 17 14"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>
+      Migrar a nueva quincena
+    </h2>
+    <div class="info-box">Copia los empleados del horario seleccionado a una nueva quincena. Los días se reinician con el estado/horario base de cada empleado. Luego ajustás libre/vacaciones individualmente.</div>
+    <div class="migrate-grid">
+      <div class="mf"><label>Nuevo mes</label><input type="month" id="mig-month" value="2026-08"></div>
+      <div class="mf"><label>Desde día</label><input type="number" id="mig-start" value="1" min="1" max="31"></div>
+      <div class="mf"><label>Hasta día</label><input type="number" id="mig-end" value="15" min="1" max="31"></div>
+      <div class="mf"><label>Horario a migrar</label>
+        <select id="mig-tab">
+          <option value="pst">Pista</option><option value="tda">Tienda</option>
+          <option value="mtto">MTTO</option><option value="adm">Admin</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('migrate-modal')">Cancelar</button>
+      <button class="btn btn-blue" onclick="doMigrate()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10"/></svg>
+        Migrar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ EMP DB ══════ -->
+<div class="modal-ov" id="empdb-modal">
+  <div class="modal">
+    <h2>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      Base de empleados
+    </h2>
+    <p style="font-size:11px;color:#888;margin-bottom:10px">Se usa para autocompletar al agregar empleados al horario.</p>
+    <div class="empdb-add">
+      <input type="text" id="db-name" placeholder="Nombre completo" style="flex:2;padding:6px 9px;border:1.5px solid #ccc;border-radius:5px;font-size:12px">
+      <select id="db-role" style="padding:6px 9px;border:1.5px solid #ccc;border-radius:5px;font-size:12px">
+        <option value="JP">JP</option><option value="CAJ">CAJ</option>
+        <option value="AUX">AUX</option><option value="NORMAL">NORMAL</option>
+      </select>
+      <button class="btn btn-dark btn-sm" onclick="addToDB()">+ Agregar</button>
+    </div>
+    <div class="empdb-list" id="empdb-list"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('empdb-modal')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ HORA CELL EDIT (inline popup) ══════ -->
+<div id="hora-popup" style="position:fixed;display:none;background:#fff;border:1.5px solid #a5d6a7;border-radius:9px;box-shadow:0 4px 20px rgba(0,0,0,.15);z-index:9998;padding:12px 14px;min-width:200px;">
+  <div style="font-size:11px;font-weight:700;color:#2E7D32;margin-bottom:8px;display:flex;align-items:center;gap:5px;">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    Editar horario
+  </div>
+  <div style="display:flex;gap:7px;align-items:center;margin-bottom:10px;">
+    <input type="time" id="hp-from" style="width:85px">
+    <span style="color:#888;font-size:12px">a</span>
+    <input type="time" id="hp-to" style="width:85px">
+  </div>
+  <div style="display:flex;gap:6px;justify-content:flex-end">
+    <button class="btn btn-outline btn-sm" onclick="closeHoraPopup()">Cancelar</button>
+    <button class="btn btn-sm" style="background:#2E7D32;color:#fff" onclick="applyHoraPopup()">Aplicar</button>
+  </div>
+  <div style="margin-top:8px;border-top:1px solid #eee;padding-top:8px;display:flex;gap:6px;flex-wrap:wrap" id="hp-presets"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════════════════
+const DAYS_ES=['DOM','LUN','MAR','MIÉ','JUE','VIE','SÁB'];
+
+// isHora: whether this tab uses time-range mode instead of T1/T2/LIBRE
+const TABS={
+  pst:{label:'HORARIO DE PISTA',isHora:false,
+    turnos:[
+      {id:1,label:'TURNO 1',sub:'(5:00am – 1:00pm)',ds:'T1'},
+      {id:2,label:'TURNO 2',sub:'(1:00pm – 9:00pm)',ds:'T2'},
+      {id:3,label:'TURNO 3',sub:'(9:00pm – 5:00am)',ds:'T3'},
+      {id:'especial',label:'ESPECIAL',sub:'',ds:'T1'},
+    ],
+    roles:['JP','CAJ','AUX'],
+    statuses:['T1','T2','T3','LIBRE','VACA.','T2 TIENDA','9-5PM'],
+  },
+  tda:{label:'HORARIO DE TIENDA',isHora:false,
+    turnos:[
+      {id:1,label:'TURNO 1',sub:'(5:00am – 1:00pm)',ds:'TDA'},
+      {id:2,label:'TURNO 2',sub:'(1:00pm – 9:00pm)',ds:'TDA'},
+      {id:'especial',label:'ESPECIAL',sub:'',ds:'TDA'},
+    ],
+    roles:['CAJ','AUX','NORMAL'],
+    statuses:['TDA','T1','T2','LIBRE','VACA.','9-5PM'],
+  },
+  mtto:{label:'HORARIO MANTENIMIENTO',isHora:true,
+    turnos:[{id:1,label:'MANTENIMIENTO',sub:'',ds:'09:00-17:00'}],
+    roles:['NORMAL'],
+    statuses:['LIBRE','VACA.'],
+    presets:['07:00-15:00','08:00-16:00','09:00-17:00','10:00-18:00'],
+  },
+  adm:{label:'HORARIO ADMINISTRACIÓN',isHora:true,
+    turnos:[{id:1,label:'ADMINISTRATIVO',sub:'',ds:'08:00-17:00'}],
+    roles:['NORMAL','JP'],
+    statuses:['LIBRE','VACA.'],
+    presets:['07:00-15:00','08:00-16:00','08:00-17:00','09:00-17:00'],
+  },
+};
+
+const employees={pst:[],tda:[],mtto:[],adm:[]};
+
+let empDB=[
+  {name:'JOSE ARMANDO CARCAMO SANCHEZ',role:'JP'},
+  {name:'MANAEN ULLOA VILLEGAS',role:'CAJ'},
+  {name:'JOSE VICENTE GARCIA CARCAMO',role:'CAJ'},
+  {name:'VELIS MELENDEZ VICTOR VIRGILIO',role:'CAJ'},
+  {name:'OSWALDO RAMOS RAMIREZ',role:'CAJ'},
+  {name:'MARIO TONY AYALA MARTINEZ',role:'CAJ'},
+  {name:'HECTOR ALONSO MEJIA QUINTANILLA',role:'AUX'},
+  {name:'AMED ALEJANDRO ORANTES DIAZ',role:'JP'},
+  {name:'WILIAM ERNESTO CACERES LIMA',role:'CAJ'},
+  {name:'EDWIN ANTONIO VALLADARES FLORES',role:'CAJ'},
+  {name:'OSCAR ANTONIO GOMEZ HENRIQUEZ',role:'AUX'},
+  {name:'OSWALDO DE JESUS RAFAEL HENRIQUEZ',role:'CAJ'},
+  {name:'MERINO HERRERA REINALDO DE JESUS',role:'CAJ'},
+  {name:'JOSUE MOISES GARCIA VASQUEZ',role:'CAJ'},
+  {name:'JOSE CARLOS MARTINEZ BERNAL',role:'JP'},
+  {name:'JOSE FRANCISCO MARTINEZ ROSALES',role:'CAJ'},
+  {name:'CARLOS ENRIQUE LEIVA',role:'CAJ'},
+  {name:'YONATAN ALEXANDER OSORIO AQUINO',role:'AUX'},
+  {name:'JOSE JAIME BARRERA VIDES',role:'CAJ'},
+  {name:'EDWIN ADONAY CORTEZ MENDEZ',role:'JP'},
+  {name:'LOPEZ CORVERA ERICK ORLANDO',role:'CAJ'},
+];
+
+// Seed PST demo
+(function seedPST(){
+  function d(ds){const o={};for(let i=16;i<=31;i++)o[i]=ds;return o;}
+  function libre(ds,...days){const o=d(ds);days.forEach(n=>{o[n]='LIBRE';});return o;}
+  employees.pst=[
+    {name:'JOSE ARMANDO CARCAMO SANCHEZ',role:'JP',turno:1,baseStatus:'T1',days:libre('T1',16)},
+    {name:'MANAEN ULLOA VILLEGAS',role:'CAJ',turno:1,baseStatus:'T1',days:(()=>{const o=d('T1');for(let i=17;i<=31;i++)o[i]='VACA.';return o;})()},
+    {name:'JOSE VICENTE GARCIA CARCAMO',role:'CAJ',turno:1,baseStatus:'T1',days:libre('T1',18,27)},
+    {name:'VELIS MELENDEZ VICTOR VIRGILIO',role:'CAJ',turno:1,baseStatus:'T1',days:libre('T1',19,24,30)},
+    {name:'OSWALDO RAMOS RAMIREZ',role:'CAJ',turno:1,baseStatus:'T1',days:libre('T1',20,26)},
+    {name:'MARIO TONY AYALA MARTINEZ',role:'CAJ',turno:1,baseStatus:'T1',days:libre('T1',21,26,29)},
+    {name:'HECTOR ALONSO MEJIA QUINTANILLA',role:'AUX',turno:1,baseStatus:'T1',days:libre('T1',16,22,28)},
+    {name:'AMED ALEJANDRO ORANTES DIAZ',role:'JP',turno:2,baseStatus:'T2',days:libre('T2',17,23)},
+    {name:'WILIAM ERNESTO CACERES LIMA',role:'CAJ',turno:2,baseStatus:'T2',days:libre('T2',16,22)},
+    {name:'EDWIN ANTONIO VALLADARES FLORES',role:'CAJ',turno:2,baseStatus:'T2',days:libre('T2',17,23)},
+    {name:'OSCAR ANTONIO GOMEZ HENRIQUEZ',role:'AUX',turno:2,baseStatus:'T2',days:libre('T2',18,24,28)},
+    {name:'OSWALDO DE JESUS RAFAEL HENRIQUEZ',role:'CAJ',turno:2,baseStatus:'T2',days:libre('T2',19,24)},
+    {name:'MERINO HERRERA REINALDO DE JESUS',role:'CAJ',turno:2,baseStatus:'T2',days:libre('T2',20,25,29)},
+    {name:'JOSUE MOISES GARCIA VASQUEZ',role:'CAJ',turno:2,baseStatus:'T2',days:libre('T2',19,26,31)},
+    {name:'JOSE CARLOS MARTINEZ BERNAL',role:'JP',turno:3,baseStatus:'T3',days:libre('T3',18,22,27)},
+    {name:'JOSE FRANCISCO MARTINEZ ROSALES',role:'CAJ',turno:3,baseStatus:'T3',days:libre('T3',16,21,27)},
+    {name:'CARLOS ENRIQUE LEIVA',role:'CAJ',turno:3,baseStatus:'T3',days:libre('T3',17,22,29)},
+    {name:'YONATAN ALEXANDER OSORIO AQUINO',role:'AUX',turno:3,baseStatus:'T3',days:libre('T3',18,22,27)},
+    {name:'JOSE JAIME BARRERA VIDES',role:'CAJ',turno:3,baseStatus:'T3',days:libre('T3',19,24,31)},
+    {name:'EDWIN ADONAY CORTEZ MENDEZ',role:'JP',turno:'especial',baseStatus:'T1',days:(()=>{
+      const o={};for(let i=16;i<=31;i++){
+        if([17,21,28].includes(i))o[i]='T2';
+        else if([18,22].includes(i))o[i]='T3';
+        else if([20,24,30].includes(i))o[i]='LIBRE';
+        else if([29,31].includes(i))o[i]='T2 TIENDA';
+        else o[i]='T1';
+      }return o;
+    })()},
+    {name:'NUEVO',role:'CAJ',turno:'especial',baseStatus:'9-5PM',days:(()=>{const o={};for(let i=16;i<=31;i++)o[i]=[22,28].includes(i)?'LIBRE':'9-5PM';return o;})()},
+    {name:'LOPEZ CORVERA ERICK ORLANDO',role:'CAJ',turno:'especial',baseStatus:'VACA.',days:(()=>{const o={};for(let i=16;i<=31;i++)o[i]='VACA.';return o;})()},
+  ];
+})();
+
+// ══════════════════════════════════════════════════
+// helpers
+// ══════════════════════════════════════════════════
+let currentTab='pst', ctxTarget=null, startDay=16, endDay=31;
+let horaTarget=null; // {ei, day}
+
+function getDays(){
+  const[yr,mo]=document.getElementById('month-picker').value.split('-').map(Number);
+  startDay=parseInt(document.getElementById('d-start').value);
+  endDay=parseInt(document.getElementById('d-end').value);
+  const days=[];
+  for(let d=startDay;d<=endDay;d++){
+    const dt=new Date(yr,mo-1,d);
+    days.push({num:d,dn:DAYS_ES[dt.getDay()],sun:dt.getDay()===0});
+  }
+  return days;
+}
+function getMonthLabel(){
+  const[yr,mo]=document.getElementById('month-picker').value.split('-').map(Number);
+  return new Date(yr,mo-1,1).toLocaleDateString('es-ES',{month:'long',year:'numeric'}).toUpperCase();
+}
+
+function sCls(s,isHora){
+  if(!s)return'';
+  if(s==='LIBRE')return's-libre';
+  if(s.startsWith('VACA'))return's-vaca';
+  if(s==='T2 TIENDA')return's-t2tienda';
+  if(s==='T1'||s==='T2'||s==='T3')return's-'+s.toLowerCase();
+  if(s==='TDA')return's-tda';
+  if(s==='MTTO')return's-mtto';
+  if(s==='ADM')return's-adm';
+  if(isHora&&s.includes('-'))return's-mtto'; // hora ranges use mtto green
+  return's-custom';
+}
+function rCls(r){return{JP:'role-jp',AUX:'role-aux',CAJ:'role-caj'}[r]||'role-normal';}
+
+// Format "09:00-17:00" → "9AM–5PM"
+function fmtHora(s){
+  if(!s||!s.includes('-'))return s;
+  const[from,to]=s.split('-');
+  return fmtT(from)+'–'+fmtT(to);
+}
+function fmtT(t){
+  if(!t)return'';
+  const[h,m]=t.split(':').map(Number);
+  const ampm=h<12?'AM':'PM';
+  const hh=h===0?12:h>12?h-12:h;
+  return m===0?hh+ampm:hh+':'+String(m).padStart(2,'0')+ampm;
+}
+
+// ══════════════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════════════
+function updateTopbar(){
+  const colors={pst:'#C8102E',tda:'#c8860a',mtto:'#2E7D32',adm:'#6A1B9A'};
+  const labels={pst:'Pista',tda:'Tienda',mtto:'MTTO',adm:'Admin'};
+  document.getElementById('tb-lbl').textContent=labels[currentTab];
+  document.getElementById('tb-lbl').style.color=colors[currentTab];
+  // show/hide hora toolbar
+  const ht=document.getElementById('hora-toolbar');
+  ht.style.display=TABS[currentTab].isHora?'flex':'none';
+}
+
+function rerender(){
+  updateTopbar();
+  const tab=TABS[currentTab];
+  const emps=employees[currentTab];
+  const days=getDays();
+  const station=document.getElementById('station').value;
+  const isHora=tab.isHora;
+
+  let h=`<div class="sched-title">${tab.label} — ${station}</div>
+  <div class="sched-sub">${getMonthLabel()} · Días ${startDay} al ${endDay}</div>
+  <div style="overflow-x:auto"><table class="sched"><thead>
+  <tr class="h-main">
+    <th colspan="3" style="text-align:left;padding-left:8px">NOMBRES</th>
+    <th class="ac"></th>
+    ${days.map(d=>`<th class="${d.sun?'is-sun':''}">${d.dn}</th>`).join('')}
+  </tr>
+  <tr class="h-date">
+    <th colspan="3"></th><th class="ac"></th>
+    ${days.map(d=>`<th class="${d.sun?'is-sun':''}">${d.num}</th>`).join('')}
+  </tr></thead><tbody>`;
+
+  tab.turnos.forEach(turno=>{
+    const te=emps.filter(e=>e.turno==turno.id);
+    h+=`<tr class="turno-hdr"><td colspan="${4+days.length}">${turno.label}${turno.sub?` <span style="font-weight:400;font-style:italic;font-size:10px">${turno.sub}</span>`:''}</td></tr>`;
+
+    te.forEach(emp=>{
+      const ei=emps.indexOf(emp);
+      h+=`<tr>
+        <td class="name-cell" style="${emp.role==='JP'?'color:#C8102E':''}">${emp.name}</td>
+        <td class="role-cell"><span class="${rCls(emp.role)}">${emp.role}</span></td>
+        <td style="padding:0;border:none;width:0"></td>
+        <td class="ac"><button class="del-btn" onclick="deleteEmp(${ei})" title="Eliminar">×</button></td>`;
+
+      days.forEach(d=>{
+        const s=emp.days[d.num]||'';
+        if(isHora){
+          // special libre/vaca still clickable via ctx, rest are hora editable
+          if(s==='LIBRE'||s.startsWith('VACA')){
+            h+=`<td class="day-cell ${sCls(s,true)}${d.sun?' is-sun':''}" onclick="openCtx(event,${ei},${d.num})" oncontextmenu="openCtx(event,${ei},${d.num})">${s}</td>`;
+          } else {
+            const disp=s?fmtHora(s):'—';
+            h+=`<td class="day-cell hora-mode${d.sun?' is-sun':''}" onclick="openHoraPopup(event,${ei},${d.num})">${disp}</td>`;
+          }
+        } else {
+          h+=`<td class="day-cell ${sCls(s,false)}${d.sun?' is-sun':''}" onclick="openCtx(event,${ei},${d.num})" oncontextmenu="openCtx(event,${ei},${d.num})">${s}</td>`;
+        }
+      });
+      h+=`</tr>`;
+    });
+
+    // Apply-all row for hora tabs
+    if(isHora&&te.length){
+      h+=`<tr class="apply-row">
+        <td class="apply-label" colspan="3">⚡ Aplicar a todos:</td>
+        <td class="ac"></td>
+        ${days.map(d=>`<td style="padding:2px 3px;background:#f0f4ff;border:1px solid #c5d3f5">
+          <button class="apply-btn" onclick="applyHoraDay(${d.num},'${turno.id}')" title="Aplicar horario rápido al día ${d.num}">✓${d.num}</button>
+        </td>`).join('')}
+      </tr>`;
+    }
+
+    if(!te.length)h+=`<tr><td colspan="${4+days.length}" style="color:#bbb;text-align:center;padding:7px;font-size:11px;font-style:italic">Sin empleados</td></tr>`;
+  });
+
+  h+=`</tbody></table></div>
+  <div style="margin-top:10px;display:flex;gap:8px">
+    <button class="btn btn-dark btn-sm" onclick="openAddModal()">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Agregar empleado
+    </button>
+  </div>`;
+
+  document.getElementById('content').innerHTML=h;
+  document.getElementById('ctx-tda').style.display=currentTab==='tda'?'block':'none';
+}
+
+// ══════════════════════════════════════════════════
+// CONTEXT MENU (pista / tda / libre+vaca on hora tabs)
+// ══════════════════════════════════════════════════
+function openCtx(e,ei,day){
+  e.preventDefault();e.stopPropagation();
+  ctxTarget={ei,day};
+  const m=document.getElementById('ctx-menu');
+  m.style.display='block';
+  let x=e.clientX,y=e.clientY;
+  if(x+190>window.innerWidth)x=window.innerWidth-200;
+  if(y+310>window.innerHeight)y=window.innerHeight-320;
+  m.style.left=x+'px';m.style.top=y+'px';
+}
+function closeCtx(){document.getElementById('ctx-menu').style.display='none';ctxTarget=null;}
+function setS(s){if(!ctxTarget)return;employees[currentTab][ctxTarget.ei].days[ctxTarget.day]=s;closeCtx();rerender();}
+function clearCell(){if(!ctxTarget)return;employees[currentTab][ctxTarget.ei].days[ctxTarget.day]='';closeCtx();rerender();}
+document.addEventListener('click',e=>{
+  if(!document.getElementById('ctx-menu').contains(e.target))closeCtx();
+  if(!document.getElementById('hora-popup').contains(e.target)&&!e.target.closest('td.hora-mode'))closeHoraPopup();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCtx();closeHoraPopup();closeModal('add-modal');closeModal('migrate-modal');closeModal('empdb-modal');}});
+
+// ══════════════════════════════════════════════════
+// HORA POPUP (inline editor for MTTO/ADM cells)
+// ══════════════════════════════════════════════════
+function openHoraPopup(e,ei,day){
+  e.stopPropagation();
+  horaTarget={ei,day};
+  const pop=document.getElementById('hora-popup');
+  const cur=employees[currentTab][ei].days[day]||'';
+  let from='09:00',to='17:00';
+  if(cur&&cur.includes('-')&&!cur.startsWith('VACA')){[from,to]=cur.split('-');}
+  document.getElementById('hp-from').value=from;
+  document.getElementById('hp-to').value=to;
+
+  // presets
+  const presets=TABS[currentTab].presets||[];
+  document.getElementById('hp-presets').innerHTML=presets.map(p=>{
+    const[pf,pt]=p.split('-');
+    return`<button class="btn btn-outline btn-sm" style="font-size:10px;padding:3px 8px" onclick="setPreset('${pf}','${pt}')">${fmtT(pf)}–${fmtT(pt)}</button>`;
+  }).join('');
+
+  pop.style.display='block';
+  let x=e.clientX+4,y=e.clientY+4;
+  if(x+220>window.innerWidth)x=window.innerWidth-230;
+  if(y+160>window.innerHeight)y=window.innerHeight-170;
+  pop.style.left=x+'px';pop.style.top=y+'px';
+}
+function setPreset(from,to){document.getElementById('hp-from').value=from;document.getElementById('hp-to').value=to;}
+function applyHoraPopup(){
+  if(!horaTarget)return;
+  const from=document.getElementById('hp-from').value;
+  const to=document.getElementById('hp-to').value;
+  if(!from||!to)return;
+  employees[currentTab][horaTarget.ei].days[horaTarget.day]=from+'-'+to;
+  closeHoraPopup();rerender();
+}
+function closeHoraPopup(){document.getElementById('hora-popup').style.display='none';horaTarget=null;}
+
+// ══════════════════════════════════════════════════
+// APPLY HORA — toolbar "apply to all days" & per-day button
+// ══════════════════════════════════════════════════
+function getQuickHora(){
+  const from=document.getElementById('h-from').value;
+  const to=document.getElementById('h-to').value;
+  return{from,to,val:from+'-'+to};
+}
+
+function applyHoraAll(){
+  const{from,to,val}=getQuickHora();
+  if(!from||!to){alert('Define el horario primero');return;}
+  const emps=employees[currentTab];
+  const days=getDays();
+  emps.forEach(emp=>{
+    days.forEach(d=>{
+      const cur=emp.days[d.num]||'';
+      if(cur!=='LIBRE'&&!cur.startsWith('VACA'))emp.days[d.num]=val;
+    });
+  });
+  rerender();
+}
+
+function applyHoraDay(dayNum,turnoId){
+  const{from,to,val}=getQuickHora();
+  if(!from||!to){alert('Define el horario en la barra de herramientas primero');return;}
+  const emps=employees[currentTab].filter(e=>e.turno==turnoId);
+  emps.forEach(emp=>{
+    const cur=emp.days[dayNum]||'';
+    if(cur!=='LIBRE'&&!cur.startsWith('VACA'))emp.days[dayNum]=val;
+  });
+  rerender();
+}
+
+// ══════════════════════════════════════════════════
+// MODALS
+// ══════════════════════════════════════════════════
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+
+function openAddModal(){
+  const tab=TABS[currentTab];
+  document.getElementById('new-role').innerHTML=tab.roles.map(r=>`<option value="${r}">${r}</option>`).join('');
+  document.getElementById('new-turno').innerHTML=tab.turnos.map(t=>`<option value="${t.id}">${t.label}</option>`).join('');
+  // hora mode vs status mode
+  document.getElementById('mf-hora').style.display=tab.isHora?'block':'none';
+  document.getElementById('mf-defstatus').style.display=tab.isHora?'none':'block';
+  if(!tab.isHora){
+    document.getElementById('new-default-status').innerHTML=tab.statuses.map(s=>`<option value="${s}">${s}</option>`).join('');
+  } else {
+    const ds=tab.turnos[0].ds;
+    const[f,t]=ds.split('-');
+    document.getElementById('new-hora-from').value=f||'09:00';
+    document.getElementById('new-hora-to').value=t||'17:00';
+  }
+  document.getElementById('new-name').value='';
+  document.getElementById('ac-list').style.display='none';
+  openModal('add-modal');
+  setTimeout(()=>document.getElementById('new-name').focus(),120);
+}
+
+function addEmployee(){
+  const name=document.getElementById('new-name').value.trim().toUpperCase();
+  if(!name){alert('Ingresa un nombre');return;}
+  const role=document.getElementById('new-role').value;
+  const turnoRaw=document.getElementById('new-turno').value;
+  const turno=isNaN(turnoRaw)?turnoRaw:parseInt(turnoRaw);
+  const tab=TABS[currentTab];
+  let ds,baseStatus;
+
+  if(tab.isHora){
+    const from=document.getElementById('new-hora-from').value||'09:00';
+    const to=document.getElementById('new-hora-to').value||'17:00';
+    ds=from+'-'+to; baseStatus=ds;
+  } else {
+    ds=document.getElementById('new-default-status').value; baseStatus=ds;
+  }
+
+  const days={};
+  for(let i=startDay;i<=endDay;i++)days[i]=ds;
+  employees[currentTab].push({name,role,turno,baseStatus,days});
+  if(!empDB.find(e=>e.name===name))empDB.push({name,role});
+  closeModal('add-modal');rerender();
+}
+
+function deleteEmp(idx){
+  if(confirm('¿Eliminar este empleado del horario?')){employees[currentTab].splice(idx,1);rerender();}
+}
+
+// ── Autocomplete ──
+function acSearch(q){
+  const list=document.getElementById('ac-list');
+  if(!q||q.length<2){list.style.display='none';return;}
+  const up=q.toUpperCase();
+  const hits=empDB.filter(e=>e.name.includes(up)||e.name.split(' ').some(w=>w.startsWith(up)));
+  if(!hits.length){list.style.display='none';return;}
+  list.innerHTML=hits.slice(0,8).map(e=>{
+    const hl=e.name.replace(new RegExp(up.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),m=>`<mark>${m}</mark>`);
+    return`<div class="ac-item" onclick="acSel('${e.name}','${e.role}')">
+      <span class="${rCls(e.role)} ac-r">${e.role}</span>
+      <span class="ac-n">${hl}</span>
+    </div>`;
+  }).join('');
+  list.style.display='block';
+}
+function acSel(name,role){
+  document.getElementById('new-name').value=name;
+  document.getElementById('ac-list').style.display='none';
+  const rs=document.getElementById('new-role');
+  for(const o of rs.options)if(o.value===role){o.selected=true;break;}
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.ac-wrap'))document.getElementById('ac-list').style.display='none';});
+
+// ── Migrate ──
+function openMigrateModal(){document.getElementById('mig-tab').value=currentTab;openModal('migrate-modal');}
+function doMigrate(){
+  const tab=document.getElementById('mig-tab').value;
+  const nm=document.getElementById('mig-month').value;
+  const ns=parseInt(document.getElementById('mig-start').value);
+  const ne=parseInt(document.getElementById('mig-end').value);
+  if(!nm||isNaN(ns)||isNaN(ne)||ns>ne){alert('Verifica los datos');return;}
+  const src=employees[tab];
+  if(!src.length){alert('No hay empleados en ese horario');return;}
+  employees[tab]=src.map(emp=>{
+    const days={};
+    for(let i=ns;i<=ne;i++)days[i]=emp.baseStatus||TABS[tab].turnos.find(t=>t.id==emp.turno)?.ds||'';
+    return{...emp,days};
+  });
+  document.getElementById('month-picker').value=nm;
+  document.getElementById('d-start').value=ns;
+  document.getElementById('d-end').value=ne;
+  closeModal('migrate-modal');
+  switchTab(tab,document.getElementById('nav-'+tab));
+}
+
+// ── Emp DB ──
+function openEmpDB(){renderDB();openModal('empdb-modal');}
+function renderDB(){
+  const el=document.getElementById('empdb-list');
+  if(!empDB.length){el.innerHTML='<div style="padding:12px;text-align:center;color:#bbb;font-size:12px">Sin empleados.</div>';return;}
+  el.innerHTML=empDB.map((e,i)=>`<div class="empdb-row"><span class="${rCls(e.role)} ac-r">${e.role}</span><span class="en">${e.name}</span><button class="empdb-del" onclick="delDB(${i})">×</button></div>`).join('');
+}
+function addToDB(){
+  const name=document.getElementById('db-name').value.trim().toUpperCase();
+  const role=document.getElementById('db-role').value;
+  if(!name)return;
+  if(empDB.find(e=>e.name===name)){alert('Ya existe');return;}
+  empDB.push({name,role});document.getElementById('db-name').value='';renderDB();
+}
+function delDB(i){empDB.splice(i,1);renderDB();}
+
+// ── Tab switch ──
+function switchTab(tab,btn){
+  currentTab=tab;
+  document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  rerender();
+}
+function toggleSB(){document.getElementById('sidebar').classList.toggle('collapsed');}
+
+// ── Export ──
+function exportCSV(){
+  const days=getDays();const emps=employees[currentTab];
+  let csv='Nombre,Rol,Turno,'+days.map(d=>d.dn+d.num).join(',')+'\n';
+  emps.forEach(e=>{csv+=`"${e.name}","${e.role}","${e.turno}",`+days.map(d=>e.days[d.num]||'').join(',')+'\n';});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download=`horario-${currentTab}-${document.getElementById('month-picker').value}.csv`;
+  a.click();
+}
+
+rerender();
+</script>
+</body>
+</html>
