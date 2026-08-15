@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOCTIS — Texaco Aeropuerto</title>
+<style>
+:root{
+  --red:#C8102E;--dark:#12132a;--sidebar-w:242px;
+  --light:#f0f2f7;--gold:#F9A825;--green:#2E7D32;--purple:#6A1B9A;
+  --libre-bg:#4FC3F7;--libre-text:#01579B;--vaca-bg:#FFCC02;--vaca-text:#5D4037;
+  --aux-bg:#FF8C00;--jp-bg:#C8102E;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--light);display:flex;height:100vh;overflow:hidden;}
+
+/* SIDEBAR */
+#sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);height:100vh;background:var(--dark);display:flex;flex-direction:column;transition:width .22s,min-width .22s;overflow:hidden;z-index:100;border-right:1px solid #2a2d4a;}
+#sidebar.collapsed{width:56px;min-width:56px;}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:15px 13px 11px;border-bottom:1px solid #2a2d4a;flex-shrink:0;}
+.sb-logo-text{font-size:13px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;line-height:1.2;}
+.sb-logo-text span{color:var(--red);}
+.sb-toggle{margin-left:auto;background:none;border:none;cursor:pointer;color:#888;padding:2px;flex-shrink:0;}
+#sidebar.collapsed .sb-logo-text,#sidebar.collapsed .sb-section{display:none;}
+#sidebar.collapsed .sb-toggle{margin-left:0;}
+.sb-section{padding:9px 8px 3px;font-size:9px;font-weight:700;letter-spacing:1.5px;color:#4a4d70;text-transform:uppercase;white-space:nowrap;}
+.sb-item{display:flex;align-items:center;gap:9px;padding:8px 13px;cursor:pointer;border-radius:6px;margin:2px 6px;color:#c8cbe8;border:none;background:none;width:calc(100% - 12px);text-align:left;white-space:nowrap;overflow:hidden;position:relative;transition:all .14s;}
+.sb-item:hover{background:#1e2245;color:#fff;}
+.sb-item.active{background:#252848;color:#fff;}
+.sb-item svg{flex-shrink:0;}
+.sb-item .lbl{font-size:12px;font-weight:600;overflow:hidden;}
+.sb-item .acc{width:3px;height:70%;position:absolute;left:0;border-radius:0 3px 3px 0;opacity:0;transition:opacity .14s;}
+.sb-item.active .acc{opacity:1;}
+#sidebar.collapsed .lbl{display:none;}
+#sidebar.collapsed .sb-item{justify-content:center;padding:8px 0;}
+.sb-item.t-pst.active{border-left:3px solid #C8102E;}
+.sb-item.t-tda.active{border-left:3px solid #F9A825;}
+.sb-item.t-caf.active{border-left:3px solid #FF6F00;}
+.sb-item.t-mtto.active{border-left:3px solid #2E7D32;}
+.sb-item.t-adm.active{border-left:3px solid #6A1B9A;}
+.sb-item.t-ctrl.active{border-left:3px solid #0277BD;}
+.sb-item.t-gen.active{border-left:3px solid #37474F;}
+.sb-item.t-trn.active{border-left:3px solid #00838F;}
+.sb-item.t-fut.active{border-left:3px solid #0d47a1;}
+
+/* ── FUTURE SCHEDULES TAB UI ── */
+.fut-layer-tabs{display:flex;background:#fff;border-bottom:2px solid #e0e8ff;flex-shrink:0;padding:0 18px;gap:0;overflow-x:auto;}
+.fut-layer-tab{padding:9px 16px;font-size:12px;font-weight:700;cursor:pointer;border:none;background:transparent;color:#888;border-bottom:3px solid transparent;display:flex;align-items:center;gap:6px;white-space:nowrap;transition:all .14s;}
+.fut-layer-tab:hover{color:#0d47a1;}
+.fut-layer-tab.active{color:#0d47a1;border-bottom:3px solid #0d47a1;}
+.fut-layer-tab .fut-badge{font-size:9px;font-weight:700;padding:1px 6px;border-radius:8px;background:#e8f0fe;color:#174ea6;}
+.fut-layer-tab .fut-close{margin-left:4px;color:#ccc;font-size:14px;line-height:1;cursor:pointer;border:none;background:none;padding:0 1px;}
+.fut-layer-tab .fut-close:hover{color:#c00;}
+.fut-area-tabs{display:flex;background:#f8f9fc;border-bottom:1px solid #dde0ea;padding:0 18px;gap:0;flex-shrink:0;overflow-x:auto;}
+.fut-area-tab{padding:6px 13px;font-size:11px;font-weight:700;cursor:pointer;border:none;background:transparent;color:#888;border-bottom:2px solid transparent;display:flex;align-items:center;gap:5px;white-space:nowrap;transition:all .14s;}
+.fut-area-tab:hover{color:#333;}
+.fut-area-tab.active{color:#333;border-bottom:2px solid #333;}
+.fut-empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;color:#bbb;gap:12px;text-align:center;}
+.fut-empty-state h3{font-size:15px;font-weight:700;color:#aaa;}
+.fut-empty-state p{font-size:12px;max-width:360px;line-height:1.6;color:#bbb;}
+.fut-q-bar{background:#e8f0fe;border-bottom:1px solid #c5d3f5;padding:7px 18px;display:flex;align-items:center;gap:10px;font-size:11px;flex-shrink:0;flex-wrap:wrap;}
+.fut-q-label{font-weight:800;color:#0d47a1;font-size:12px;}
+.fut-q-meta{color:#666;}
+.fut-q-actions{margin-left:auto;display:flex;gap:6px;}
+.sb-spacer{flex:1;}
+.sb-bottom{padding:7px;border-top:1px solid #2a2d4a;}
+
+/* MAIN */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{background:#fff;border-bottom:1px solid #dde0ea;padding:0 17px;display:flex;align-items:center;gap:11px;height:50px;flex-shrink:0;flex-wrap:wrap;}
+.tb-sep{width:1px;height:20px;background:#dde;flex-shrink:0;}
+.tb-title{font-size:13px;font-weight:700;color:var(--dark);display:flex;align-items:center;gap:6px;}
+.spacer{flex:1;}
+label.fl{font-size:11px;color:#777;font-weight:600;white-space:nowrap;}
+input[type=text],input[type=month],input[type=number],input[type=time],input[type=date],select{
+  padding:5px 8px;border:1.5px solid #dde0ea;border-radius:5px;font-size:12px;background:#fff;outline:none;color:#222;}
+input:focus,select:focus{border-color:var(--red);}
+input[type=number]{width:50px;}
+input[type=time]{width:82px;}
+.toolbar{background:#f8f9fc;border-bottom:1px solid #dde0ea;padding:6px 17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0;min-height:40px;}
+.tb-s{width:1px;height:20px;background:#dde;}
+
+.btn{padding:5px 12px;border-radius:5px;border:none;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .14s;white-space:nowrap;}
+.btn-red{background:var(--red);color:#fff;}.btn-red:hover{background:#a50024;}
+.btn-dark{background:var(--dark);color:#fff;}.btn-dark:hover{background:#0a0b1a;}
+.btn-outline{background:#fff;color:#333;border:1.5px solid #ccc;}.btn-outline:hover{background:var(--light);}
+.btn-blue{background:#0d47a1;color:#fff;}.btn-blue:hover{background:#0a3575;}
+.btn-teal{background:#00695C;color:#fff;}.btn-teal:hover{background:#004D40;}
+.btn-orange{background:#E65100;color:#fff;}.btn-orange:hover{background:#BF360C;}
+.btn-slate{background:#37474F;color:#fff;}.btn-slate:hover{background:#263238;}
+.btn-sm{padding:4px 10px;font-size:11px;}
+
+#content{flex:1;overflow:auto;padding:13px 17px 30px;}
+
+/* TABLE */
+.sched-title{text-align:center;font-size:13px;font-weight:800;letter-spacing:.7px;color:var(--dark);margin-bottom:2px;}
+.sched-sub{text-align:center;font-size:11px;color:#666;margin-bottom:9px;}
+table.sched{border-collapse:collapse;font-size:11px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.08);}
+table.sched th,table.sched td{border:1px solid #c8ccd8;text-align:center;padding:3px 4px;white-space:nowrap;}
+.h-main{background:var(--dark);color:#fff;font-weight:700;font-size:11px;}
+.h-date{background:#f4f5fa;color:#333;font-size:11px;font-weight:700;}
+tr.th-r td{background:#1e2038;color:#fff;font-weight:800;font-size:11px;text-align:center;padding:4px;}
+td.nc{text-align:left;font-weight:600;font-size:11px;padding:3px 7px;min-width:160px;max-width:205px;white-space:normal;word-break:break-word;}
+td.rc{min-width:48px;}
+.role-jp{background:var(--jp-bg);color:#fff;font-weight:800;font-size:9px;padding:1px 5px;border-radius:3px;}
+.role-aux{background:var(--aux-bg);color:#fff;font-weight:800;font-size:9px;padding:1px 5px;border-radius:3px;}
+.role-caj{background:#e3eefa;color:#1565C0;font-weight:700;font-size:9px;padding:1px 5px;border-radius:3px;border:1px solid #90caf9;}
+.role-n{background:#f3e5f5;color:#6A1B9A;font-weight:700;font-size:9px;padding:1px 5px;border-radius:3px;border:1px solid #ce93d8;}
+td.dc{cursor:pointer;min-width:40px;font-weight:700;font-size:11px;}
+td.dc:hover{filter:brightness(.84);}
+td.hm{cursor:pointer;min-width:68px;font-size:10px;font-weight:700;}
+td.hm:hover{filter:brightness(.88);}
+.is-sun{background-color:rgba(200,16,46,.06)!important;}
+td.xc{min-width:24px!important;width:24px;padding:2px!important;}
+.del-btn{background:none;border:none;cursor:pointer;color:#ccc;font-size:14px;line-height:1;transition:color .12s;}
+.del-btn:hover{color:var(--red);}
+.del-role-btn{background:none;border:none;cursor:pointer;color:#ccc;font-size:11px;line-height:1;padding:0 0 0 3px;vertical-align:middle;transition:color .12s;font-weight:700;}
+.del-role-btn:hover{color:var(--red);}
+.s-t1,.s-t2,.s-t3{background:#fff;color:#222;}
+.s-libre{background:var(--libre-bg);color:var(--libre-text);font-weight:800;}
+.s-vaca{background:var(--vaca-bg);color:var(--vaca-text);font-weight:800;}
+.s-t2tienda{background:#FF8C00;color:#fff;font-weight:800;font-size:9px;}
+.s-tda,.s-caf{background:#fff8e1;color:#7d5a00;}
+.s-mtto{background:#e8f5e9;color:#1b5e20;font-size:10px;}
+.s-adm{background:#f3e5f5;color:#4a0072;font-size:10px;}
+.s-custom{background:#e3f2fd;color:#0d47a1;}
+.s-hora{background:#e8f5e9;color:#1b5e20;font-size:9px;font-weight:700;}
+.s-prev{background:#f0f4ff;color:#3949ab;font-size:9px;}
+.apply-row td{background:#f0f4ff;border-top:2px solid #c5d3f5;}
+.apply-btn{font-size:9px;padding:2px 6px;background:#3949ab;color:#fff;border:none;border-radius:3px;cursor:pointer;font-weight:700;}
+.apply-btn:hover{background:#283593;}
+
+/* CONTEXT MENU */
+#ctx-menu{position:fixed;background:#fff;border:1.5px solid #dde;border-radius:9px;box-shadow:0 6px 22px rgba(0,0,0,.14);z-index:9999;display:none;min-width:165px;overflow:hidden;}
+.cxi{padding:7px 13px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:600;transition:background .1s;}
+.cxi:hover{background:#f5f5f5;}
+.cxs{height:1px;background:#eee;}
+.cxd{width:11px;height:11px;border-radius:3px;flex-shrink:0;}
+
+/* MODALS */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:10000;align-items:center;justify-content:center;}
+.modal-ov.open{display:flex;}
+.modal{background:#fff;border-radius:12px;padding:22px 22px 15px;min-width:310px;max-width:640px;width:95vw;box-shadow:0 8px 40px rgba(0,0,0,.2);max-height:92vh;overflow-y:auto;}
+.modal h2{font-size:14px;font-weight:800;color:var(--dark);margin-bottom:13px;display:flex;align-items:center;gap:7px;}
+.mf{margin-bottom:10px;}
+.mf label{display:block;font-size:11px;font-weight:700;color:#666;margin-bottom:3px;}
+.mf input,.mf select{width:100%;padding:7px 9px;font-size:13px;border:1.5px solid #ccc;border-radius:6px;}
+.modal-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:13px;}
+.info-box{background:#e8f0fe;border-radius:7px;padding:9px 12px;font-size:11px;color:#174ea6;margin-bottom:11px;line-height:1.6;}
+.warn-box{background:#fff8e1;border-radius:7px;padding:9px 12px;font-size:11px;color:#7d5a00;margin-bottom:11px;line-height:1.6;}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+
+/* Autocomplete */
+.acw{position:relative;}
+.acl{position:absolute;top:100%;left:0;right:0;background:#fff;border:1.5px solid #ccc;border-top:none;border-radius:0 0 7px 7px;z-index:200;max-height:150px;overflow-y:auto;box-shadow:0 4px 14px rgba(0,0,0,.12);}
+.aci{padding:6px 9px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:7px;transition:background .1s;}
+.aci:hover{background:#f0f4ff;}
+.aci .ar{font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;background:#e3eefa;color:#1565C0;}
+.aci .an{font-weight:600;color:#222;}
+.aci mark{background:#fff3b0;border-radius:2px;font-weight:800;color:inherit;}
+
+/* Emp DB */
+.el{max-height:230px;overflow-y:auto;border:1.5px solid #eee;border-radius:7px;margin-top:7px;}
+.er{display:flex;align-items:center;gap:7px;padding:6px 9px;border-bottom:1px solid #f0f0f0;font-size:11px;}
+.er:last-child{border-bottom:none;}
+.er .en{flex:1;font-weight:600;}
+.ed{background:none;border:none;cursor:pointer;color:#bbb;font-size:14px;transition:color .12s;}
+.ed:hover{color:var(--red);}
+
+/* Hora popup */
+#hora-pop{position:fixed;display:none;background:#fff;border:1.5px solid #a5d6a7;border-radius:9px;box-shadow:0 4px 20px rgba(0,0,0,.15);z-index:9998;padding:11px 13px;min-width:195px;}
+.hp-presets{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;border-top:1px solid #eee;padding-top:7px;}
+
+/* ── GENERAR SIGUIENTE HORARIO view ── */
+.gen-panel{background:#fff;border-radius:10px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.08);margin-bottom:14px;}
+.gen-panel h3{font-size:13px;font-weight:800;color:var(--dark);margin-bottom:12px;display:flex;align-items:center;gap:7px;border-bottom:1px solid #eee;padding-bottom:9px;}
+.gen-source-card{border:2px solid #e0e0e0;border-radius:8px;padding:12px 14px;margin-bottom:10px;transition:border-color .15s;}
+.gen-source-card.selected{border-color:#0d47a1;background:#f0f4ff;}
+.gen-source-card label{display:flex;align-items:flex-start;gap:9px;cursor:pointer;font-size:12px;font-weight:600;color:#333;}
+.gen-source-card input[type=radio]{margin-top:2px;accent-color:#0d47a1;}
+.gen-badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;margin-left:6px;vertical-align:middle;}
+.gen-tabs-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.gen-tab-chk{display:flex;align-items:center;gap:5px;background:#f5f5f5;border:1.5px solid #ddd;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:12px;font-weight:600;transition:all .14s;}
+.gen-tab-chk input[type=checkbox]{accent-color:var(--red);}
+.gen-tab-chk:has(input:checked){background:#fff0f0;border-color:var(--red);color:var(--red);}
+.gen-result-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:10px;}
+.gen-result-table th{background:#1e2038;color:#fff;padding:5px 8px;text-align:left;font-size:11px;}
+.gen-result-table td{padding:5px 8px;border-bottom:1px solid #eee;font-size:11px;}
+.gen-result-table tr:hover td{background:#f8f9ff;}
+.gen-count-badge{display:inline-block;background:#e8f0fe;color:#174ea6;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;margin-left:6px;}
+
+/* ── CONTROL HORAS view ── */
+.ctrl-panel{background:#fff;border-radius:10px;padding:18px;box-shadow:0 2px 12px rgba(0,0,0,.08);margin-bottom:13px;}
+.ctrl-panel h3{font-size:13px;font-weight:800;color:#0277BD;margin-bottom:11px;display:flex;align-items:center;gap:7px;border-bottom:1px solid #e3f2fd;padding-bottom:8px;}
+.ctrl-emp-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f0f0f0;font-size:11px;flex-wrap:wrap;}
+.ctrl-emp-row:last-child{border-bottom:none;}
+.ctrl-emp-name{min-width:165px;font-weight:700;font-size:11px;}
+.ctrl-day-block{display:flex;align-items:center;gap:2px;}
+.ctrl-cell{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:22px;font-size:10px;font-weight:700;border-radius:3px;border:1px solid #ddd;background:#fff;}
+.ctrl-cell.cc-t1{background:#dbeafe;color:#1e40af;border-color:#93c5fd;}
+.ctrl-cell.cc-t2{background:#fef3c7;color:#92400e;border-color:#fcd34d;}
+.ctrl-cell.cc-t3{background:#f3e8ff;color:#6b21a8;border-color:#d8b4fe;}
+.ctrl-cell.cc-libre{background:var(--libre-bg);color:var(--libre-text);}
+.ctrl-cell.cc-vaca{background:var(--vaca-bg);color:var(--vaca-text);}
+.ctrl-cell.cc-hora{background:#e8f5e9;color:#1b5e20;font-size:9px;}
+.ctrl-cell.cc-empty{background:#fafafa;color:#bbb;}
+.ctrl-cell.cc-prev{background:#f0f4ff;color:#3949ab;font-size:9px;}
+.ctrl-total-cell{min-width:70px;font-weight:800;font-size:11px;padding:2px 7px;border-radius:4px;border:1.5px solid #ccc;text-align:center;}
+.ctrl-header-days{display:flex;gap:2px;margin-bottom:4px;padding-left:174px;flex-wrap:wrap;}
+.ctrl-hd{min-width:38px;text-align:center;font-size:9px;font-weight:700;color:#888;}
+.ctrl-hd.sun{color:var(--red);}
+.ctrl-legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px solid #eee;}
+.ctrl-leg-item{display:flex;align-items:center;gap:4px;font-size:10px;color:#555;}
+.ctrl-leg-dot{width:13px;height:13px;border-radius:3px;}
+
+/* Turno hour map */
+.turno-hrs-editor{border:1.5px solid #dde;border-radius:7px;padding:10px 12px;margin-bottom:10px;}
+.turno-hrs-editor h4{font-size:11px;font-weight:700;color:#555;margin-bottom:8px;}
+.thr{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;}
+.thr .tl{min-width:90px;font-weight:600;}
+
+/* ── GEN EMPLOYEE LIST ── */
+.gen-area-block{border:1.5px solid #e8e8e8;border-radius:8px;overflow:hidden;}
+.gen-area-hdr{background:#f8f9fc;padding:8px 12px;display:flex;align-items:center;gap:7px;border-bottom:1px solid #eee;flex-wrap:wrap;}
+.gen-emp-list{max-height:200px;overflow-y:auto;}
+.gen-emp-row{display:flex;align-items:center;gap:7px;padding:5px 11px;border-bottom:1px solid #f5f5f5;transition:background .1s;}
+.gen-emp-row:last-child{border-bottom:none;}
+.gen-emp-row:hover{background:#fafbff;}
+.gen-emp-x{background:none;border:none;cursor:pointer;color:#ddd;font-size:14px;line-height:1;padding:0 2px;transition:color .12s;flex-shrink:0;}
+.gen-emp-x:hover{color:#c00;}
+.gen-emp-add{background:#e8f5e9;border:none;cursor:pointer;color:#2E7D32;font-size:13px;line-height:1;padding:1px 5px;border-radius:3px;transition:all .12s;flex-shrink:0;}
+.gen-emp-add:hover{background:#c8e6c9;}
+.gen-srch{outline:none;}
+.gen-srch:focus{border-color:#0d47a1!important;}
+.gen-srch-results{position:relative;}
+.gen-srch-drop{position:absolute;top:0;left:0;min-width:260px;background:#fff;border:1.5px solid #ccc;border-radius:7px;box-shadow:0 4px 16px rgba(0,0,0,.12);z-index:300;overflow:hidden;}
+.gen-srch-item{padding:6px 10px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:7px;transition:background .1s;}
+.gen-srch-item:hover{background:#f0f4ff;}
+.gen-srch-item mark{background:#fff3b0;border-radius:2px;font-weight:800;color:inherit;}
+.trn-panel{background:#fff;border-radius:10px;padding:18px;box-shadow:0 2px 12px rgba(0,0,0,.08);margin-bottom:14px;}
+.trn-panel h3{font-size:13px;font-weight:800;color:#00695C;margin-bottom:12px;display:flex;align-items:center;gap:7px;border-bottom:1px solid #e0f2f1;padding-bottom:8px;}
+.trn-tab-sel{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
+.trn-tab-btn{padding:6px 14px;border-radius:20px;border:2px solid #ddd;background:#fff;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .15s;color:#555;}
+.trn-tab-btn:hover{border-color:#00838F;color:#00838F;}
+.trn-tab-btn.sel{border-color:#00838F;background:#e0f7fa;color:#00695C;}
+.trn-horario-block{border:1.5px solid #e0e0e0;border-radius:9px;overflow:hidden;margin-bottom:14px;}
+.trn-block-hdr{background:#f5f5f5;padding:10px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #e0e0e0;}
+.trn-block-hdr-title{font-size:12px;font-weight:800;color:#333;flex:1;}
+.trn-block-hdr-badge{font-size:10px;font-weight:700;padding:2px 9px;border-radius:10px;}
+.trn-turnos-list{padding:0;}
+.trn-row{display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid #f5f5f5;transition:background .12s;flex-wrap:wrap;}
+.trn-row:last-child{border-bottom:none;}
+.trn-row:hover{background:#fafcff;}
+.trn-row-drag{cursor:grab;color:#ccc;font-size:16px;flex-shrink:0;}
+.trn-row-drag:active{cursor:grabbing;}
+.trn-row-num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0;}
+.trn-field{flex:1;min-width:80px;}
+.trn-field label{display:block;font-size:9px;font-weight:700;color:#999;margin-bottom:2px;text-transform:uppercase;letter-spacing:.5px;}
+.trn-field input,.trn-field select{width:100%;padding:5px 7px;border:1.5px solid #e0e0e0;border-radius:5px;font-size:12px;font-weight:600;background:#fff;}
+.trn-field input:focus,.trn-field select:focus{border-color:#00838F;outline:none;}
+.trn-del-btn{background:none;border:none;cursor:pointer;color:#ddd;font-size:18px;line-height:1;transition:color .12s;padding:0 2px;flex-shrink:0;}
+.trn-del-btn:hover{color:#c00;}
+.trn-add-row{padding:10px 14px;background:#f9fafb;border-top:1.5px dashed #e0e0e0;}
+.trn-roles-editor{border:1.5px solid #e8f5e9;border-radius:7px;padding:10px 13px;margin-top:10px;background:#f9fffe;}
+.trn-roles-editor h4{font-size:11px;font-weight:700;color:#2E7D32;margin-bottom:8px;}
+.trn-role-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+.trn-role-tag{display:flex;align-items:center;gap:4px;padding:3px 10px;border-radius:14px;font-size:11px;font-weight:700;background:#e8f5e9;color:#2E7D32;border:1.5px solid #a5d6a7;}
+.trn-role-tag button{background:none;border:none;cursor:pointer;color:#888;font-size:12px;line-height:1;padding:0;margin-left:2px;}
+.trn-role-tag button:hover{color:#c00;}
+.trn-statuses-editor{border:1.5px solid #e3f2fd;border-radius:7px;padding:10px 13px;margin-top:10px;background:#f8fbff;}
+.trn-statuses-editor h4{font-size:11px;font-weight:700;color:#1565C0;margin-bottom:8px;}
+.trn-status-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+.trn-status-tag{display:flex;align-items:center;gap:4px;padding:3px 10px;border-radius:14px;font-size:11px;font-weight:700;background:#e3f2fd;color:#1565C0;border:1.5px solid #90caf9;}
+.trn-status-tag button{background:none;border:none;cursor:pointer;color:#888;font-size:12px;line-height:1;padding:0;margin-left:2px;}
+.trn-status-tag button:hover{color:#c00;}
+.trn-isHora-toggle{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff8e1;border:1.5px solid #ffe082;border-radius:7px;margin-top:10px;font-size:12px;font-weight:600;color:#7d5a00;}
+.trn-isHora-toggle input[type=checkbox]{accent-color:#F9A825;width:15px;height:15px;}
+.trn-preview-badge{font-size:10px;padding:1px 7px;border-radius:8px;font-weight:700;margin-left:4px;}
+.trn-affected-warn{background:#fff3e0;border:1px solid #ffcc80;border-radius:6px;padding:7px 11px;font-size:11px;color:#E65100;margin-top:8px;display:none;}
+
+@media print{
+  #sidebar,#main>.topbar,#main>.toolbar,#ctx-menu,.del-btn,.xc,.modal-ov,.apply-row,#hora-pop{display:none!important;}
+  #content{padding:0;overflow:visible;}
+  body,#main{display:block;height:auto;overflow:visible;}
+  table.sched{box-shadow:none;font-size:9px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════ SIDEBAR ══════ -->
+<nav id="sidebar">
+  <div class="sb-logo">
+    <svg width="28" height="28" viewBox="0 0 28 28" style="flex-shrink:0"><rect width="28" height="28" rx="6" fill="#0a0b1a"/><path d="M20 8a8 8 0 1 1-11.5 9.2A5.5 5.5 0 0 0 17 9.5 8 8 0 0 1 20 8z" fill="#C8102E"/><circle cx="19" cy="9" r="1.2" fill="#fff" opacity=".7"/></svg>
+    <span class="sb-logo-text" style="letter-spacing:2px;font-size:13px">NOCTIS<span style="color:#C8102E;font-size:9px;letter-spacing:1px;display:block;margin-top:-3px;font-weight:400">TEXACO SV</span></span>
+    <button class="sb-toggle" onclick="toggleSB()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="sb-section">Horario Actual</div>
+  <button class="sb-item t-pst active" id="nav-pst" onclick="switchTab('pst',this)">
+    <div class="acc" style="background:#C8102E"></div>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 22V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><line x1="3" y1="22" x2="15" y2="22"/><path d="M15 8h2a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2V9l-2-2"/><rect x="5" y="8" width="6" height="5" rx="1"/></svg>
+    <span class="lbl">Pista</span>
+  </button>
+  <button class="sb-item t-tda" id="nav-tda" onclick="switchTab('tda',this)">
+    <div class="acc" style="background:#F9A825"></div>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span class="lbl">Tienda</span>
+  </button>
+  <button class="sb-item t-caf" id="nav-caf" onclick="switchTab('caf',this)">
+    <div class="acc" style="background:#FF6F00"></div>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+    <span class="lbl">Cafetería</span>
+  </button>
+  <button class="sb-item t-mtto" id="nav-mtto" onclick="switchTab('mtto',this)">
+    <div class="acc" style="background:#2E7D32"></div>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+    <span class="lbl">MTTO</span>
+  </button>
+  <button class="sb-item t-adm" id="nav-adm" onclick="switchTab('adm',this)">
+    <div class="acc" style="background:#6A1B9A"></div>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+    <span class="lbl">Admin</span>
+  </button>
+
+  <div class="sb-section" style="margin-top:4px">
+    <span>Horarios Futuros</span>
+    <span id="future-count-badge" style="display:none;background:#0d47a1;color:#fff;font-size:8px;padding:1px 5px;border-radius:8px;margin-left:4px;font-weight:700">0</span>
+  </div>
+  <button class="sb-item t-fut" id="nav-fut" onclick="switchTab('fut',this)">
+    <div class="acc" style="background:#0d47a1"></div>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><polyline points="9 16 11 18 15 14"/></svg>
+    <span class="lbl">Ver Horarios Futuros</span>
+  </button>
+
+  <div class="sb-section" style="margin-top:4px">Gestión</div>
+  <!-- hidden anchor used by "Nueva quincena" button -->
+  <button id="nav-gen-fake" style="display:none" onclick="switchTab('gen',this)"></button>
+  <button class="sb-item t-gen" id="nav-gen" onclick="switchTab('gen',this)">
+    <div class="acc" style="background:#0d47a1"></div>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="14" x2="8" y2="14"/><line x1="12" y1="14" x2="12" y2="14"/></svg>
+    <span class="lbl">Generar Hor. Sig.</span>
+  </button>
+  <button class="sb-item t-trn" id="nav-trn" onclick="switchTab('trn',this)">
+    <div class="acc" style="background:#00838F"></div>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="5" r="3"/><line x1="12" y1="8" x2="12" y2="13"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><line x1="12" y1="13" x2="5" y2="16"/><line x1="12" y1="13" x2="19" y2="16"/></svg>
+    <span class="lbl">Gestión de Turnos</span>
+  </button>
+  <button class="sb-item t-ctrl" id="nav-ctrl" onclick="switchTab('ctrl',this)">
+    <div class="acc" style="background:#0277BD"></div>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    <span class="lbl">Control de Horas</span>
+  </button>
+  <button class="sb-item" id="nav-empdb" onclick="openEmpDB()">
+    <div class="acc" style="background:#555"></div>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <span class="lbl">Empleados</span>
+  </button>
+
+  <div class="sb-spacer"></div>
+  <div class="sb-bottom">
+    <button class="sb-item" onclick="window.print()">
+      <div class="acc" style="background:#555"></div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      <span class="lbl">Imprimir</span>
+    </button>
+    <button class="sb-item" onclick="exportCSV()">
+      <div class="acc" style="background:#555"></div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span class="lbl">Exportar CSV</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ══════ MAIN ══════ -->
+<div id="main">
+  <div class="topbar">
+    <div class="tb-title" id="tb-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.2"><path d="M3 22V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><line x1="3" y1="22" x2="15" y2="22"/></svg>
+      <span id="tb-lbl">Pista</span>
+    </div>
+    <div class="tb-sep" id="tb-sep1"></div>
+    <div id="tb-main-controls" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <label class="fl">Estación:</label>
+      <input type="text" id="station" value="TEXACO AEROPUERTO" style="min-width:165px">
+      <div class="tb-sep"></div>
+      <label class="fl">Mes:</label>
+      <input type="month" id="month-picker" value="2026-07">
+      <label class="fl">Días:</label>
+      <input type="number" id="d-start" value="16" min="1" max="31">
+      <label class="fl">al</label>
+      <input type="number" id="d-end" value="31" min="1" max="31">
+      <button class="btn btn-red btn-sm" onclick="rerender()">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Actualizar
+      </button>
+    </div>
+    <div class="spacer"></div>
+  </div>
+
+  <div class="toolbar" id="main-toolbar">
+    <button class="btn btn-dark btn-sm" onclick="openAddModal()">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Agregar empleado
+    </button>
+    <div id="hora-toolbar" style="display:none;align-items:center;gap:6px">
+      <div class="tb-s"></div>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <label class="fl" style="color:#2E7D32">Horario:</label>
+      <input type="time" id="h-from" value="09:00">
+      <label class="fl">a</label>
+      <input type="time" id="h-to" value="17:00">
+      <button class="btn btn-sm" style="background:#2E7D32;color:#fff" onclick="applyHoraAll()">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        Aplicar a todos los días
+      </button>
+    </div>
+  </div>
+
+  <!-- Future schedules layer tabs (visible only in fut mode) -->
+  <div id="fut-layer-tabs" class="fut-layer-tabs" style="display:none">
+    <button class="btn btn-sm" style="margin:auto 8px auto 0;background:#0d47a1;color:#fff;font-size:10px;padding:3px 9px" onclick="switchTab('gen',document.getElementById('nav-gen-fake'))">
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nueva quincena
+    </button>
+    <div id="fut-tabs-list" style="display:flex;gap:0"></div>
+  </div>
+  <!-- Future area sub-tabs (Pista, Tienda, etc.) -->
+  <div id="fut-area-tabs" class="fut-area-tabs" style="display:none"></div>
+  <!-- Future quincena info bar -->
+  <div id="fut-q-bar" class="fut-q-bar" style="display:none"></div>
+
+  <div id="content"></div>
+</div>
+
+<!-- Context menu -->
+<div id="ctx-menu">
+  <div class="cxi" onclick="setS('T1')"><span class="cxd" style="background:#eee;border:1px solid #aaa"></span>T1 — Turno 1</div>
+  <div class="cxi" onclick="setS('T2')"><span class="cxd" style="background:#eee;border:1px solid #aaa"></span>T2 — Turno 2</div>
+  <div class="cxi" onclick="setS('T3')"><span class="cxd" style="background:#eee;border:1px solid #aaa"></span>T3 — Turno 3</div>
+  <div class="cxs"></div>
+  <div class="cxi" onclick="setS('LIBRE')"><span class="cxd" style="background:var(--libre-bg)"></span>Libre</div>
+  <div class="cxi" onclick="setS('VACA.')"><span class="cxd" style="background:var(--vaca-bg)"></span>Vacaciones</div>
+  <div class="cxs"></div>
+  <div class="cxi" onclick="setS('T2 TIENDA')"><span class="cxd" style="background:#FF8C00"></span>T2 Tienda</div>
+  <div class="cxi" onclick="setS('9-5PM')"><span class="cxd" style="background:#e3f2fd;border:1px solid #90caf9"></span>9-5PM</div>
+  <div id="ctx-tda" style="display:none"><div class="cxs"></div><div class="cxi" onclick="setS('TDA')"><span class="cxd" style="background:#fff8e1;border:1px solid #ffe082"></span>Tienda</div></div>
+  <div id="ctx-caf" style="display:none"><div class="cxs"></div><div class="cxi" onclick="setS('CAF')"><span class="cxd" style="background:#fff8e1;border:1px solid #FF6F00"></span>Cafetería</div></div>
+  <div class="cxs"></div>
+  <div class="cxi" onclick="clearCell()" style="color:#c00"><span class="cxd" style="background:#fff;border:1px solid #ccc"></span>Limpiar</div>
+</div>
+
+<!-- Add Employee -->
+<div class="modal-ov" id="add-modal">
+  <div class="modal">
+    <h2>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Agregar empleado
+    </h2>
+    <div class="mf"><label>Nombre</label>
+      <div class="acw"><input type="text" id="new-name" placeholder="Buscar o escribir nombre…" autocomplete="off" oninput="acSearch(this.value)">
+      <div class="acl" id="ac-list" style="display:none"></div></div>
+    </div>
+    <div class="mf"><label>Rol</label><select id="new-role"></select></div>
+    <div class="mf" id="mf-turno"><label>Turno</label><select id="new-turno"></select></div>
+    <div class="mf" id="mf-hora" style="display:none"><label>Horario (entrada – salida)</label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input type="time" id="new-hf" value="09:00" style="width:88px">
+        <span style="color:#888;font-size:12px">a</span>
+        <input type="time" id="new-ht" value="17:00" style="width:88px">
+      </div>
+    </div>
+    <div class="mf" id="mf-ds"><label>Estado inicial todos los días</label><select id="new-ds"></select></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('add-modal')">Cancelar</button>
+      <button class="btn btn-red" onclick="addEmp()">Agregar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Emp DB -->
+<div class="modal-ov" id="empdb-modal">
+  <div class="modal">
+    <h2>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      Base de empleados
+    </h2>
+    <p style="font-size:11px;color:#888;margin-bottom:9px">Empleados indexados para autocompletar.</p>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px">
+      <input type="text" id="db-name" placeholder="Nombre completo" style="flex:2;min-width:120px;padding:6px 8px;border:1.5px solid #ccc;border-radius:5px;font-size:12px">
+      <select id="db-role" style="padding:6px 8px;border:1.5px solid #ccc;border-radius:5px;font-size:12px">
+        <option>JP</option><option>CAJ</option><option>AUX</option><option>NORMAL</option>
+      </select>
+      <button class="btn btn-dark btn-sm" onclick="addToDB()">+ Agregar</button>
+    </div>
+    <div class="el" id="empdb-list"></div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('empdb-modal')">Cerrar</button></div>
+  </div>
+</div>
+
+<!-- Hora popup -->
+<div id="hora-pop">
+  <div style="font-size:11px;font-weight:700;color:#2E7D32;margin-bottom:7px;display:flex;align-items:center;gap:4px">
+    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    Editar horario del día
+  </div>
+  <div style="display:flex;gap:6px;align-items:center;margin-bottom:9px">
+    <input type="time" id="hp-f" style="width:83px">
+    <span style="color:#888;font-size:11px">a</span>
+    <input type="time" id="hp-t" style="width:83px">
+  </div>
+  <div style="display:flex;gap:6px;justify-content:flex-end">
+    <button class="btn btn-outline btn-sm" onclick="closeHoraPop()">✕</button>
+    <button class="btn btn-sm" style="background:#2E7D32;color:#fff" onclick="applyHoraPop()">Aplicar</button>
+  </div>
+  <div class="hp-presets" id="hp-presets"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// DATA CONFIG
+// ══════════════════════════════════════════════
+const DAYS_ES=['DOM','LUN','MAR','MIE','JUE','VIE','SAB'];
+
+// Turno hour definitions — used for Control de Horas calculation
+// hours = net working hours per day for this status
+const TURNO_HOURS={
+  'T1':8,'T2':8,'T3':8,
+  'TDA':8,'CAF':8,'MTTO':8,'ADM':8,
+  '9-5PM':8,'T2 TIENDA':8,
+  'LIBRE':0,'VACA.':0,''  :0
+};
+
+const TABS={
+  pst:{label:'HORARIO DE PISTA',isHora:false,
+    turnos:[
+      {id:1,label:'TURNO 1',sub:'(5:00am – 1:00pm)',ds:'T1'},
+      {id:2,label:'TURNO 2',sub:'(1:00pm – 9:00pm)',ds:'T2'},
+      {id:3,label:'TURNO 3',sub:'(9:00pm – 5:00am)',ds:'T3'},
+      {id:'especial',label:'ESPECIAL',sub:'',ds:'T1'},
+    ],
+    roles:['JP','CAJ','AUX'],
+    statuses:['T1','T2','T3','LIBRE','VACA.','T2 TIENDA','9-5PM'],
+  },
+  tda:{label:'HORARIO DE TIENDA',isHora:false,
+    turnos:[
+      {id:1,label:'TURNO 1',sub:'(5:00am – 1:00pm)',ds:'TDA'},
+      {id:2,label:'TURNO 2',sub:'(1:00pm – 9:00pm)',ds:'TDA'},
+      {id:'especial',label:'ESPECIAL',sub:'',ds:'TDA'},
+    ],
+    roles:['CAJ','AUX','NORMAL'],
+    statuses:['TDA','T1','T2','LIBRE','VACA.','9-5PM'],
+  },
+  caf:{label:'HORARIO CAFETERÍA',isHora:false,
+    turnos:[
+      {id:1,label:'TURNO 1',sub:'(5:00am – 1:00pm)',ds:'CAF'},
+      {id:2,label:'TURNO 2',sub:'(1:00pm – 9:00pm)',ds:'CAF'},
+    ],
+    roles:['CAJ','AUX','NORMAL'],
+    statuses:['CAF','T1','T2','LIBRE','VACA.','9-5PM'],
+  },
+  mtto:{label:'HORARIO MANTENIMIENTO',isHora:true,
+    turnos:[{id:1,label:'MANTENIMIENTO',sub:'',ds:'09:00-17:00'}],
+    roles:['NORMAL'],
+    statuses:['LIBRE','VACA.'],
+    presets:['07:00-15:00','08:00-16:00','09:00-17:00','10:00-18:00'],
+  },
+  adm:{label:'HORARIO ADMINISTRACIÓN',isHora:true,
+    turnos:[{id:1,label:'ADMINISTRATIVO',sub:'',ds:'08:00-17:00'}],
+    roles:['NORMAL','JP'],
+    statuses:['LIBRE','VACA.'],
+    presets:['07:00-15:00','08:00-16:00','08:00-17:00','09:00-17:00'],
+  },
+};
+
+const employees={pst:[],tda:[],caf:[],mtto:[],adm:[]};
+
+// ── FUTURE SCHEDULES STORE ──
+// Array of quincena objects:
+// { id, label, month, startDay, endDay, createdAt, areas:{pst,tda,caf,mtto,adm} }
+let futureSchedules=[];
+let futActiveQid=null;   // active quincena id
+let futActiveArea='pst'; // active area within that quincena
+
+let empDB=[
+  {name:'JOSE ARMANDO CARCAMO SANCHEZ',role:'JP'},
+  {name:'MANAEN ULLOA VILLEGAS',role:'CAJ'},
+  {name:'JOSE VICENTE GARCIA CARCAMO',role:'CAJ'},
+  {name:'VELIS MELENDEZ VICTOR VIRGILIO',role:'CAJ'},
+  {name:'OSWALDO RAMOS RAMIREZ',role:'CAJ'},
+  {name:'MARIO TONY AYALA MARTINEZ',role:'CAJ'},
+  {name:'HECTOR ALONSO MEJIA QUINTANILLA',role:'AUX'},
+  {name:'AMED ALEJANDRO ORANTES DIAZ',role:'JP'},
+  {name:'WILIAM ERNESTO CACERES LIMA',role:'CAJ'},
+  {name:'EDWIN ANTONIO VALLADARES FLORES',role:'CAJ'},
+  {name:'OSCAR ANTONIO GOMEZ HENRIQUEZ',role:'AUX'},
+  {name:'OSWALDO DE JESUS RAFAEL HENRIQUEZ',role:'CAJ'},
+  {name:'MERINO HERRERA REINALDO DE JESUS',role:'CAJ'},
+  {name:'JOSUE MOISES GARCIA VASQUEZ',role:'CAJ'},
+  {name:'JOSE CARLOS MARTINEZ BERNAL',role:'JP'},
+  {name:'JOSE FRANCISCO MARTINEZ ROSALES',role:'CAJ'},
+  {name:'CARLOS ENRIQUE LEIVA',role:'CAJ'},
+  {name:'YONATAN ALEXANDER OSORIO AQUINO',role:'AUX'},
+  {name:'JOSE JAIME BARRERA VIDES',role:'CAJ'},
+  {name:'EDWIN ADONAY CORTEZ MENDEZ',role:'JP'},
+  {name:'LOPEZ CORVERA ERICK ORLANDO',role:'CAJ'},
+];
+
+// Seed PST demo
+(function(){
+  function d(ds){const o={};for(let i=16;i<=31;i++)o[i]=ds;return o;}
+  function libre(ds,...days){const o=d(ds);days.forEach(n=>{o[n]='LIBRE';});return o;}
+  employees.pst=[
+    {name:'JOSE ARMANDO CARCAMO SANCHEZ',role:'JP',turno:1,bs:'T1',days:libre('T1',16)},
+    {name:'MANAEN ULLOA VILLEGAS',role:'CAJ',turno:1,bs:'T1',days:(()=>{const o=d('T1');for(let i=17;i<=31;i++)o[i]='VACA.';return o;})()},
+    {name:'JOSE VICENTE GARCIA CARCAMO',role:'CAJ',turno:1,bs:'T1',days:libre('T1',18,27)},
+    {name:'VELIS MELENDEZ VICTOR VIRGILIO',role:'CAJ',turno:1,bs:'T1',days:libre('T1',19,24,30)},
+    {name:'OSWALDO RAMOS RAMIREZ',role:'CAJ',turno:1,bs:'T1',days:libre('T1',20,26)},
+    {name:'MARIO TONY AYALA MARTINEZ',role:'CAJ',turno:1,bs:'T1',days:libre('T1',21,26,29)},
+    {name:'HECTOR ALONSO MEJIA QUINTANILLA',role:'AUX',turno:1,bs:'T1',days:libre('T1',16,22,28)},
+    {name:'AMED ALEJANDRO ORANTES DIAZ',role:'JP',turno:2,bs:'T2',days:libre('T2',17,23)},
+    {name:'WILIAM ERNESTO CACERES LIMA',role:'CAJ',turno:2,bs:'T2',days:libre('T2',16,22)},
+    {name:'EDWIN ANTONIO VALLADARES FLORES',role:'CAJ',turno:2,bs:'T2',days:libre('T2',17,23)},
+    {name:'OSCAR ANTONIO GOMEZ HENRIQUEZ',role:'AUX',turno:2,bs:'T2',days:libre('T2',18,24,28)},
+    {name:'OSWALDO DE JESUS RAFAEL HENRIQUEZ',role:'CAJ',turno:2,bs:'T2',days:libre('T2',19,24)},
+    {name:'MERINO HERRERA REINALDO DE JESUS',role:'CAJ',turno:2,bs:'T2',days:libre('T2',20,25,29)},
+    {name:'JOSUE MOISES GARCIA VASQUEZ',role:'CAJ',turno:2,bs:'T2',days:libre('T2',19,26,31)},
+    {name:'JOSE CARLOS MARTINEZ BERNAL',role:'JP',turno:3,bs:'T3',days:libre('T3',18,22,27)},
+    {name:'JOSE FRANCISCO MARTINEZ ROSALES',role:'CAJ',turno:3,bs:'T3',days:libre('T3',16,21,27)},
+    {name:'CARLOS ENRIQUE LEIVA',role:'CAJ',turno:3,bs:'T3',days:libre('T3',17,22,29)},
+    {name:'YONATAN ALEXANDER OSORIO AQUINO',role:'AUX',turno:3,bs:'T3',days:libre('T3',18,22,27)},
+    {name:'JOSE JAIME BARRERA VIDES',role:'CAJ',turno:3,bs:'T3',days:libre('T3',19,24,31)},
+    {name:'EDWIN ADONAY CORTEZ MENDEZ',role:'JP',turno:'especial',bs:'T1',days:(()=>{
+      const o={};for(let i=16;i<=31;i++){
+        if([17,21,28].includes(i))o[i]='T2';
+        else if([18,22].includes(i))o[i]='T3';
+        else if([20,24,30].includes(i))o[i]='LIBRE';
+        else if([29,31].includes(i))o[i]='T2 TIENDA';
+        else o[i]='T1';
+      }return o;
+    })()},
+    {name:'NUEVO',role:'CAJ',turno:'especial',bs:'9-5PM',days:(()=>{const o={};for(let i=16;i<=31;i++)o[i]=[22,28].includes(i)?'LIBRE':'9-5PM';return o;})()},
+    {name:'LOPEZ CORVERA ERICK ORLANDO',role:'CAJ',turno:'especial',bs:'VACA.',days:(()=>{const o={};for(let i=16;i<=31;i++)o[i]='VACA.';return o;})()},
+  ];
+})();
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+let currentTab='pst', ctxTarget=null, horaTarget=null;
+let startDay=16, endDay=31;
+
+// Control horas state
+let ctrl={
+  dateFrom:'2026-07-22', dateTo:'2026-08-05',
+  srcTab:'pst',
+  // turno hours override (editable)
+  turnoHrs:{'T1':8,'T2':8,'T3':8,'TDA':8,'CAF':8,'MTTO':8,'ADM':8,'9-5PM':8,'T2 TIENDA':8,'LIBRE':0,'VACA.':0,'':0}
+};
+
+// ══════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════
+function getDays(){
+  const[yr,mo]=document.getElementById('month-picker').value.split('-').map(Number);
+  startDay=parseInt(document.getElementById('d-start').value);
+  endDay=parseInt(document.getElementById('d-end').value);
+  const days=[];
+  for(let d=startDay;d<=endDay;d++){
+    const dt=new Date(yr,mo-1,d);
+    days.push({num:d,dn:DAYS_ES[dt.getDay()],sun:dt.getDay()===0});
+  }
+  return days;
+}
+function getMonthLabel(){
+  const[yr,mo]=document.getElementById('month-picker').value.split('-').map(Number);
+  return new Date(yr,mo-1,1).toLocaleDateString('es-ES',{month:'long',year:'numeric'}).toUpperCase();
+}
+function sCls(s,isHora){
+  if(!s)return'';
+  if(s==='LIBRE')return's-libre';
+  if(s.startsWith('VACA'))return's-vaca';
+  if(s==='T2 TIENDA')return's-t2tienda';
+  if(['T1','T2','T3'].includes(s))return's-'+s.toLowerCase();
+  if(s==='TDA'||s==='CAF')return's-tda';
+  if(s==='MTTO')return's-mtto';
+  if(s==='ADM')return's-adm';
+  if(isHora&&s.includes('-'))return's-hora';
+  return's-custom';
+}
+function rCls(r){return{JP:'role-jp',AUX:'role-aux',CAJ:'role-caj'}[r]||'role-n';}
+function fmtHora(s){
+  if(!s||!s.includes('-'))return s;
+  const[f,t]=s.split('-');return fmtT(f)+'–'+fmtT(t);
+}
+function fmtT(t){
+  const[h,m]=t.split(':').map(Number);
+  const ap=h<12?'AM':'PM';const hh=h===0?12:h>12?h-12:h;
+  return m===0?hh+ap:hh+':'+String(m).padStart(2,'0')+ap;
+}
+function horaToHrs(s){
+  if(!s||!s.includes('-'))return 0;
+  const[f,t]=s.split('-');
+  const[fh,fm]=f.split(':').map(Number);
+  const[th,tm]=t.split(':').map(Number);
+  return Math.max(0,(th*60+tm-fh*60-fm)/60);
+}
+function parseDateParts(ds){
+  // ds = "YYYY-MM-DD"
+  const[yr,mo,dy]=ds.split('-').map(Number);
+  return{yr,mo,dy};
+}
+function dateKey(yr,mo,dy){
+  return `${yr}-${String(mo).padStart(2,'0')}-${String(dy).padStart(2,'0')}`;
+}
+
+// ══════════════════════════════════════════════
+// TAB SWITCH
+// ══════════════════════════════════════════════
+function updateTopbar(){
+  const colors={pst:'#C8102E',tda:'#c8860a',caf:'#E65100',mtto:'#2E7D32',adm:'#6A1B9A',gen:'#0d47a1',ctrl:'#0277BD',trn:'#00695C',fut:'#0d47a1'};
+  const labels={pst:'Pista',tda:'Tienda',caf:'Cafetería',mtto:'MTTO',adm:'Admin',gen:'Generar Horario Siguiente',ctrl:'Control de Horas',trn:'Gestión de Turnos',fut:'Horarios Futuros'};
+  document.getElementById('tb-lbl').textContent=labels[currentTab]||currentTab;
+  document.getElementById('tb-lbl').style.color=colors[currentTab]||'#333';
+  const ht=document.getElementById('hora-toolbar');
+  ht.style.display=(TABS[currentTab]&&TABS[currentTab].isHora)?'flex':'none';
+}
+function switchTab(tab,btn){
+  currentTab=tab;
+  document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  // show/hide topbar controls
+  const mainTabs=['pst','tda','caf','mtto','adm'];
+  const isMainTab=mainTabs.includes(tab);
+  const isFut=tab==='fut';
+  const isGen=tab==='gen';
+  document.getElementById('tb-main-controls').style.display=isMainTab?'flex':'none';
+  document.getElementById('tb-sep1').style.display=isMainTab?'block':'none';
+  document.getElementById('main-toolbar').style.display=isMainTab?'flex':'none';
+  // Future tab chrome
+  document.getElementById('fut-layer-tabs').style.display=isFut||isGen?'flex':'none';
+  document.getElementById('fut-area-tabs').style.display='none';
+  document.getElementById('fut-q-bar').style.display='none';
+  if(tab==='gen')renderGen();
+  else if(tab==='ctrl')renderCtrl();
+  else if(tab==='trn')renderTurnos();
+  else if(tab==='fut')renderFut();
+  else rerender();
+  updateFutureBadge();
+}
+function toggleSB(){document.getElementById('sidebar').classList.toggle('collapsed');}
+
+// ══════════════════════════════════════════════
+// RENDER SCHEDULE (pst/tda/caf/mtto/adm)
+// ══════════════════════════════════════════════
+// Previous quincena storage per area: {pst:{month,startDay,endDay,employees[]}, ...}
+const prevSchedules={pst:null,tda:null,caf:null,mtto:null,adm:null};
+// Which sub-tab is active per area: 'current' | 'prev'
+const areaSubTab={pst:'current',tda:'current',caf:'current',mtto:'current',adm:'current'};
+
+function saveCurrentAsPrev(areaKey){
+  const[yr,mo]=document.getElementById('month-picker').value.split('-').map(Number);
+  prevSchedules[areaKey]={
+    month:document.getElementById('month-picker').value,
+    startDay, endDay,
+    employees: employees[areaKey].map(e=>({...e,days:{...e.days}}))
+  };
+  alert(`✅ Quincena actual de ${AREA_META[areaKey].label} guardada como "15na anterior".`);
+  rerender();
+}
+
+function renderAreaSubTabs(areaKey){
+  const hasPrev=prevSchedules[areaKey]&&prevSchedules[areaKey].employees.length>0;
+  const active=areaSubTab[areaKey]||'current';
+  const color=AREA_META[areaKey]?.color||'#333';
+  return`
+  <div style="display:flex;align-items:center;gap:0;background:#f8f9fc;border-bottom:1px solid #dde;margin-bottom:0;flex-shrink:0">
+    <button onclick="areaSubTab['${areaKey}']='current';rerender()"
+      style="padding:6px 16px;font-size:11px;font-weight:700;border:none;background:transparent;cursor:pointer;
+             color:${active==='current'?color:'#888'};border-bottom:2px solid ${active==='current'?color:'transparent'}">
+      📋 Quincena Actual
+    </button>
+    ${hasPrev?`<button onclick="areaSubTab['${areaKey}']='prev';rerender()"
+      style="padding:6px 16px;font-size:11px;font-weight:700;border:none;background:transparent;cursor:pointer;
+             color:${active==='prev'?color:'#888'};border-bottom:2px solid ${active==='prev'?color:'transparent'}">
+      🕐 15na Anterior <span style="font-size:9px;background:${color}22;color:${color};padding:1px 6px;border-radius:8px;margin-left:3px">${prevSchedules[areaKey].month} · ${prevSchedules[areaKey].startDay}–${prevSchedules[areaKey].endDay}</span>
+    </button>`:''}
+    <div style="flex:1"></div>
+    <button class="btn btn-outline btn-sm" style="margin:4px 10px;font-size:10px" onclick="saveCurrentAsPrev('${areaKey}')" title="Guardar quincena actual como 15na anterior">
+      💾 Guardar como 15na ant.
+    </button>
+  </div>`;
+}
+
+// Sort turno employees: JP always first, rest keep original order
+function sortTurno(emps){
+  const jp=emps.filter(e=>e.role==='JP');
+  const rest=emps.filter(e=>e.role!=='JP');
+  return [...jp,...rest];
+}
+
+// Inline remove button next to role badge
+function roleCellHTML(emp,ei,qid,area,isFut){
+  const badge=`<span class="${rCls(emp.role)}">${emp.role}</span>`;
+  const xBtn=isFut
+    ?`<button class="del-role-btn" onclick="futRemoveEmp('${qid}','${area}',${ei})" title="Quitar">✕</button>`
+    :`<button class="del-role-btn" onclick="deleteEmp(${ei})" title="Quitar">✕</button>`;
+  return`<td class="rc" style="white-space:nowrap;padding:2px 5px">${badge}${xBtn}</td>`;
+}
+
+function futRemoveEmp(qid,area,ei){
+  const q=futureSchedules.find(q=>q.id===qid);if(!q)return;
+  if(confirm(`¿Quitar a ${q.areas[area][ei]?.name}?`)){q.areas[area].splice(ei,1);renderFut();}
+}
+
+function rerender(){
+  updateTopbar();
+  const tab=TABS[currentTab];
+  if(!tab)return;
+
+  const isMainArea=['pst','tda','caf','mtto','adm'].includes(currentTab);
+  const subTabsHTML=isMainArea?renderAreaSubTabs(currentTab):'';
+  const isSubPrev=isMainArea&&areaSubTab[currentTab]==='prev'&&prevSchedules[currentTab];
+  const emps=isSubPrev?prevSchedules[currentTab].employees:employees[currentTab];
+  const days=isSubPrev?getPrevDays(currentTab):getDays();
+  const isHora=tab.isHora;
+  const monthLbl=isSubPrev?getPrevMonthLabel(currentTab):getMonthLabel();
+  const rangeLabel=isSubPrev?`Días ${prevSchedules[currentTab].startDay} al ${prevSchedules[currentTab].endDay}`:`Días ${startDay} al ${endDay}`;
+
+  let h=`${subTabsHTML}
+  <div style="padding:13px 0 0">
+  <div class="sched-title">${tab.label} — ${document.getElementById('station').value}</div>
+  <div class="sched-sub">${monthLbl} · ${rangeLabel}</div>
+  <div style="overflow-x:auto"><table class="sched"><thead>
+  <tr class="h-main">
+    <th colspan="2" style="text-align:left;padding-left:8px">NOMBRES</th>
+    <th class="xc"></th>
+    ${days.map(d=>`<th class="${d.sun?'is-sun':''}">${d.dn}</th>`).join('')}
+  </tr>
+  <tr class="h-date"><th colspan="2"></th><th class="xc"></th>
+    ${days.map(d=>`<th class="${d.sun?'is-sun':''}">${d.num}</th>`).join('')}
+  </tr></thead><tbody>`;
+
+  tab.turnos.forEach(turno=>{
+    const te=sortTurno(emps.filter(e=>e.turno==turno.id));
+    h+=`<tr class="th-r"><td colspan="${3+days.length}">${turno.label}${turno.sub?` <span style="font-weight:400;font-style:italic;font-size:10px">${turno.sub}</span>`:''}</td></tr>`;
+    te.forEach(emp=>{
+      const ei=emps.indexOf(emp);
+      h+=`<tr><td class="nc" style="${emp.role==='JP'?'color:#C8102E':''}">${emp.name}</td>
+        ${isSubPrev
+          ?`<td class="rc"><span class="${rCls(emp.role)}">${emp.role}</span></td>`
+          :roleCellHTML(emp,ei,null,null,false)}
+        <td style="padding:0;border:none;width:0"></td>`;
+      days.forEach(d=>{
+        const s=emp.days[d.num]||'';
+        if(isHora&&s!=='LIBRE'&&!s.startsWith('VACA')){
+          if(isSubPrev) h+=`<td class="dc hm ${d.sun?'is-sun':''} s-hora">${s?fmtHora(s):'—'}</td>`;
+          else h+=`<td class="dc hm ${d.sun?'is-sun':''} s-hora" onclick="openHoraPop(event,${ei},${d.num})">${s?fmtHora(s):'—'}</td>`;
+        } else {
+          if(isSubPrev) h+=`<td class="dc ${sCls(s,isHora)}${d.sun?' is-sun':''}">${s}</td>`;
+          else h+=`<td class="dc ${sCls(s,isHora)}${d.sun?' is-sun':''}" onclick="openCtx(event,${ei},${d.num})" oncontextmenu="openCtx(event,${ei},${d.num})">${s}</td>`;
+        }
+      });
+      h+=`</tr>`;
+    });
+    if(isHora&&!isSubPrev&&te.length){
+      h+=`<tr class="apply-row"><td class="apply-label" colspan="2" style="text-align:left;padding:3px 7px;font-size:10px;font-weight:700;color:#3949ab">⚡ Aplicar a todos:</td>
+        <td style="padding:0;border:none;width:0"></td>
+        ${days.map(d=>`<td style="padding:2px 3px;background:#f0f4ff;border:1px solid #c5d3f5"><button class="apply-btn" onclick="applyHoraDay(${d.num},'${turno.id}')">✓${d.num}</button></td>`).join('')}</tr>`;
+    }
+    if(!te.length)h+=`<tr><td colspan="${3+days.length}" style="color:#bbb;text-align:center;padding:6px;font-size:11px;font-style:italic">Sin empleados</td></tr>`;
+  });
+
+  h+=`</tbody></table></div>`;
+  if(!isSubPrev)h+=`<div style="margin-top:9px"><button class="btn btn-dark btn-sm" onclick="openAddModal()">+ Agregar empleado</button></div>`;
+  h+=`</div>`;
+  document.getElementById('content').innerHTML=h;
+  document.getElementById('ctx-tda').style.display=currentTab==='tda'?'block':'none';
+  document.getElementById('ctx-caf').style.display=currentTab==='caf'?'block':'none';
+}
+
+function getPrevDays(areaKey){
+  const p=prevSchedules[areaKey];if(!p)return[];
+  const[yr,mo]=p.month.split('-').map(Number);
+  const days=[];
+  for(let d=p.startDay;d<=p.endDay;d++){
+    const dt=new Date(yr,mo-1,d);
+    days.push({num:d,dn:DAYS_ES[dt.getDay()],sun:dt.getDay()===0});
+  }
+  return days;
+}
+function getPrevMonthLabel(areaKey){
+  const p=prevSchedules[areaKey];if(!p)return'';
+  const[yr,mo]=p.month.split('-').map(Number);
+  return new Date(yr,mo-1,1).toLocaleDateString('es-ES',{month:'long',year:'numeric'}).toUpperCase();
+}
+
+// ══════════════════════════════════════════════
+// GESTIÓN DE TURNOS
+// ══════════════════════════════════════════════
+let trnSelectedTab='pst'; // which schedule is being edited
+
+const ALL_SCHEDULE_TABS=[
+  {k:'pst',label:'Pista',color:'#C8102E',icon:'⛽'},
+  {k:'tda',label:'Tienda',color:'#F9A825',icon:'🏪'},
+  {k:'caf',label:'Cafetería',color:'#E65100',icon:'☕'},
+  {k:'mtto',label:'MTTO',color:'#2E7D32',icon:'🔧'},
+  {k:'adm',label:'Admin',color:'#6A1B9A',icon:'📋'},
+];
+
+const ALL_POSSIBLE_ROLES=['JP','CAJ','AUX','NORMAL'];
+const ALL_POSSIBLE_STATUSES=['T1','T2','T3','TDA','CAF','MTTO','ADM','LIBRE','VACA.','9-5PM','T2 TIENDA'];
+
+function renderTurnos(){
+  updateTopbar();
+  document.getElementById('content').innerHTML=buildTrnHTML();
+}
+
+function buildTrnHTML(){
+  const tabInfo=ALL_SCHEDULE_TABS.find(t=>t.k===trnSelectedTab)||ALL_SCHEDULE_TABS[0];
+  const tab=TABS[trnSelectedTab];
+
+  // Tab selector row
+  const tabSel=ALL_SCHEDULE_TABS.map(t=>`
+    <button class="trn-tab-btn${trnSelectedTab===t.k?' sel':''}"
+      onclick="trnSelectedTab='${t.k}';renderTurnos()"
+      style="${trnSelectedTab===t.k?`border-color:${t.color};color:${t.color};background:${t.color}18`:''}">
+      <span>${t.icon}</span> ${t.label}
+      <span class="trn-preview-badge" style="background:${t.color}22;color:${t.color}">${TABS[t.k].turnos.length} turno${TABS[t.k].turnos.length!==1?'s':''}</span>
+    </button>`).join('');
+
+  // Turnos list for selected schedule
+  const turnosRows=tab.turnos.map((trn,idx)=>{
+    const numColors=['#C8102E','#F9A825','#2E7D32','#6A1B9A','#0277BD','#E65100'];
+    const color=numColors[idx%numColors.length];
+    const affectedCount=employees[trnSelectedTab].filter(e=>e.turno==trn.id).length;
+    return`
+    <div class="trn-row" id="trow-${idx}">
+      <span class="trn-row-drag" title="Arrastrar para reordenar">⠿</span>
+      <span class="trn-row-num" style="background:${color}22;color:${color}">${idx+1}</span>
+
+      <div class="trn-field" style="min-width:130px;flex:2">
+        <label>Nombre del turno</label>
+        <input type="text" value="${trn.label}" onchange="TABS['${trnSelectedTab}'].turnos[${idx}].label=this.value;updateScheduleAfterTrnEdit('${trnSelectedTab}')">
+      </div>
+
+      <div class="trn-field" style="min-width:130px;flex:2">
+        <label>Descripción / Horario</label>
+        <input type="text" value="${trn.sub||''}" placeholder="ej. (5:00am – 1:00pm)" onchange="TABS['${trnSelectedTab}'].turnos[${idx}].sub=this.value">
+      </div>
+
+      ${tab.isHora?`
+      <div class="trn-field" style="min-width:150px;flex:2">
+        <label>Horario base (entrada–salida)</label>
+        <div style="display:flex;gap:4px;align-items:center">
+          <input type="time" value="${(trn.ds||'09:00-17:00').split('-')[0]||'09:00'}" style="flex:1"
+            onchange="updateHoraTrnDs('${trnSelectedTab}',${idx},this.value,'from')">
+          <span style="color:#999;font-size:11px">–</span>
+          <input type="time" value="${(trn.ds||'09:00-17:00').split('-')[1]||'17:00'}" style="flex:1"
+            onchange="updateHoraTrnDs('${trnSelectedTab}',${idx},this.value,'to')">
+        </div>
+      </div>`:`
+      <div class="trn-field" style="min-width:100px">
+        <label>ID / Código</label>
+        <input type="text" value="${trn.id}" style="font-family:monospace;font-weight:700"
+          onchange="renameTurnoId('${trnSelectedTab}',${idx},this.value)">
+      </div>
+      <div class="trn-field" style="min-width:100px">
+        <label>Estado base</label>
+        <select onchange="TABS['${trnSelectedTab}'].turnos[${idx}].ds=this.value">
+          ${ALL_POSSIBLE_STATUSES.map(s=>`<option value="${s}" ${trn.ds===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </div>`}
+
+      <div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0">
+        <span style="font-size:9px;color:#aaa">Emp.</span>
+        <span style="font-size:13px;font-weight:800;color:${affectedCount>0?color:'#ccc'}">${affectedCount}</span>
+      </div>
+
+      <button class="trn-del-btn" onclick="deleteTurno('${trnSelectedTab}',${idx})"
+        title="${affectedCount>0?`¡Tiene ${affectedCount} empleado(s)!`:'Eliminar turno'}">
+        ${affectedCount>0?'⚠':'×'}
+      </button>
+    </div>`;
+  }).join('');
+
+  // Roles editor
+  const rolesHTML=`
+    <div class="trn-roles-editor">
+      <h4>
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        Roles disponibles en este horario
+      </h4>
+      <div class="trn-role-tags" id="trn-roles-tags">
+        ${tab.roles.map(r=>`
+          <span class="trn-role-tag">
+            <span class="${rCls(r)}">${r}</span>
+            <button onclick="removeRole('${trnSelectedTab}','${r}')" title="Quitar rol">×</button>
+          </span>`).join('')}
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <select id="trn-add-role-sel" style="padding:4px 8px;border:1.5px solid #ccc;border-radius:5px;font-size:12px">
+          ${ALL_POSSIBLE_ROLES.filter(r=>!tab.roles.includes(r)).map(r=>`<option value="${r}">${r}</option>`).join('')||'<option disabled>Todos los roles ya están agregados</option>'}
+        </select>
+        <button class="btn btn-sm" style="background:#2E7D32;color:#fff" onclick="addRole('${trnSelectedTab}')">+ Agregar rol</button>
+      </div>
+    </div>`;
+
+  // Statuses editor
+  const statusesHTML=`
+    <div class="trn-statuses-editor">
+      <h4>
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="15" x2="12" y2="15"/></svg>
+        Estados disponibles en el menú de celda
+      </h4>
+      <div class="trn-status-tags" id="trn-status-tags">
+        ${tab.statuses.map(s=>`
+          <span class="trn-status-tag">
+            <span class="${sCls(s,false)||'s-custom'}" style="font-size:9px;padding:1px 5px;border-radius:2px;display:inline-block">${s}</span>
+            <button onclick="removeStatus('${trnSelectedTab}','${s}')" title="Quitar">×</button>
+          </span>`).join('')}
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <select id="trn-add-status-sel" style="padding:4px 8px;border:1.5px solid #ccc;border-radius:5px;font-size:12px">
+          ${ALL_POSSIBLE_STATUSES.filter(s=>!tab.statuses.includes(s)).map(s=>`<option value="${s}">${s}</option>`).join('')||'<option disabled>Todos los estados ya están</option>'}
+        </select>
+        <button class="btn btn-sm" style="background:#1565C0;color:#fff" onclick="addStatus('${trnSelectedTab}')">+ Agregar estado</button>
+      </div>
+    </div>`;
+
+  // isHora toggle
+  const horaToggle=`
+    <div class="trn-isHora-toggle">
+      <input type="checkbox" id="trn-isHora" ${tab.isHora?'checked':''} onchange="TABS['${trnSelectedTab}'].isHora=this.checked;renderTurnos()">
+      <label for="trn-isHora" style="cursor:pointer">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Modo horario por hora (entrada/salida) — activo para MTTO y Admin
+      </label>
+    </div>`;
+
+  return`
+  <div class="trn-panel">
+    <h3>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00695C" stroke-width="2.2"><circle cx="12" cy="5" r="3"/><line x1="12" y1="8" x2="12" y2="13"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><line x1="12" y1="13" x2="5" y2="16"/><line x1="12" y1="13" x2="19" y2="16"/></svg>
+      Gestión de Turnos
+    </h3>
+    <p style="font-size:11px;color:#777;margin-bottom:12px">Configura los turnos de cada horario. Los cambios se reflejan inmediatamente en el horario.</p>
+
+    <!-- Schedule selector -->
+    <div class="trn-tab-sel">${tabSel}</div>
+
+    <!-- Turnos block for selected schedule -->
+    <div class="trn-horario-block">
+      <div class="trn-block-hdr">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="${tabInfo.color}" stroke-width="2.2"><circle cx="12" cy="5" r="3"/><line x1="12" y1="8" x2="12" y2="13"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><line x1="12" y1="13" x2="5" y2="16"/><line x1="12" y1="13" x2="19" y2="16"/></svg>
+        <span class="trn-block-hdr-title">${tabInfo.icon} ${tabInfo.label}</span>
+        <span class="trn-block-hdr-badge" style="background:${tabInfo.color}22;color:${tabInfo.color}">
+          ${tab.turnos.length} turno${tab.turnos.length!==1?'s':''}
+        </span>
+        <span style="font-size:10px;color:#aaa;margin-left:4px">·</span>
+        <span style="font-size:10px;color:#aaa">${employees[trnSelectedTab].length} empleado${employees[trnSelectedTab].length!==1?'s':''}</span>
+      </div>
+
+      <div class="trn-turnos-list">
+        ${turnosRows||'<div style="padding:14px;color:#bbb;text-align:center;font-size:12px">Sin turnos configurados</div>'}
+      </div>
+
+      <div class="trn-add-row">
+        <button class="btn btn-sm" style="background:${tabInfo.color};color:#fff" onclick="addTurno('${trnSelectedTab}')">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Agregar turno a ${tabInfo.label}
+        </button>
+        <span style="font-size:10px;color:#aaa;margin-left:10px">Los empleados sin turno asignado quedarán en el primer turno.</span>
+      </div>
+    </div>
+
+    ${horaToggle}
+    ${rolesHTML}
+    ${statusesHTML}
+
+    <div style="margin-top:14px;padding:10px 13px;background:#f0faf8;border:1.5px solid #b2dfdb;border-radius:8px;font-size:11px;color:#00695C;line-height:1.7">
+      <strong>💡 Tip:</strong> Para pasar de 2 a 3 turnos en Tienda, clic en <em>Tienda</em> arriba → <em>Agregar turno</em> → define nombre y horario → los empleados existentes quedan en sus turnos y podés reasignarlos desde el horario.
+    </div>
+  </div>`;
+}
+
+// ── Turno CRUD ──
+function addTurno(tabKey){
+  const tab=TABS[tabKey];
+  const n=tab.turnos.length+1;
+  const newId=tab.isHora?n:n; // numeric id
+  // Generate a default based on isHora
+  const ds=tab.isHora?'09:00-17:00':(tab.turnos[0]?.ds||'T'+n);
+  tab.turnos.push({id:newId,label:'TURNO '+n,sub:'',ds});
+  renderTurnos();
+}
+
+function deleteTurno(tabKey,idx){
+  const tab=TABS[tabKey];
+  const trn=tab.turnos[idx];
+  const affected=employees[tabKey].filter(e=>e.turno==trn.id).length;
+  const msg=affected>0
+    ?`Este turno tiene ${affected} empleado(s). ¿Eliminar el turno? Los empleados quedarán sin turno asignado (se moverán al turno 1).`
+    :'¿Eliminar este turno?';
+  if(!confirm(msg))return;
+  // Move affected employees to first remaining turno
+  if(affected>0){
+    const remaining=tab.turnos.filter((_,i)=>i!==idx);
+    const fallback=remaining[0]?.id||1;
+    employees[tabKey].forEach(e=>{if(e.turno==trn.id)e.turno=fallback;});
+  }
+  tab.turnos.splice(idx,1);
+  renderTurnos();
+}
+
+function renameTurnoId(tabKey,idx,newId){
+  const tab=TABS[tabKey];
+  const oldId=tab.turnos[idx].id;
+  // Update employee references
+  employees[tabKey].forEach(e=>{if(e.turno==oldId)e.turno=isNaN(newId)?newId:parseInt(newId);});
+  tab.turnos[idx].id=isNaN(newId)?newId:parseInt(newId);
+}
+
+function updateHoraTrnDs(tabKey,idx,val,part){
+  const tab=TABS[tabKey];
+  const cur=tab.turnos[idx].ds||'09:00-17:00';
+  const[f,t]=cur.split('-');
+  tab.turnos[idx].ds=part==='from'?val+'-'+t:f+'-'+val;
+}
+
+function updateScheduleAfterTrnEdit(tabKey){
+  // Nothing extra needed — label changes are live via direct TABS mutation
+}
+
+// ── Roles ──
+function addRole(tabKey){
+  const sel=document.getElementById('trn-add-role-sel');
+  if(!sel||!sel.value||sel.disabled)return;
+  const role=sel.value;
+  if(!TABS[tabKey].roles.includes(role))TABS[tabKey].roles.push(role);
+  renderTurnos();
+}
+function removeRole(tabKey,role){
+  const affected=employees[tabKey].filter(e=>e.role===role).length;
+  if(affected>0&&!confirm(`Hay ${affected} empleado(s) con rol ${role}. ¿Quitar el rol del menú de opciones?`))return;
+  TABS[tabKey].roles=TABS[tabKey].roles.filter(r=>r!==role);
+  renderTurnos();
+}
+
+// ── Statuses ──
+function addStatus(tabKey){
+  const sel=document.getElementById('trn-add-status-sel');
+  if(!sel||!sel.value||sel.disabled)return;
+  const s=sel.value;
+  if(!TABS[tabKey].statuses.includes(s))TABS[tabKey].statuses.push(s);
+  renderTurnos();
+}
+function removeStatus(tabKey,s){
+  TABS[tabKey].statuses=TABS[tabKey].statuses.filter(x=>x!==s);
+  renderTurnos();
+}
+
+// ══════════════════════════════════════════════
+// GENERAR SIGUIENTE HORARIO → saves to futureSchedules
+// ══════════════════════════════════════════════
+
+// genList: {area→[{...emp, include:bool}]}
+let genList={};
+
+function renderGen(){
+  updateTopbar();
+  renderFutLayerTabs();
+
+  const curMonth=document.getElementById('month-picker').value||'2026-07';
+  const curStart=parseInt(document.getElementById('d-start').value||16);
+  let sugMonth=curMonth,sugStart=1,sugEnd=15;
+  if(curStart>=16){sugMonth=curMonth;sugStart=1;sugEnd=15;}
+  else{const[y,m]=curMonth.split('-').map(Number);const nm=m===12?1:m+1;const ny=m===12?y+1:y;sugMonth=`${ny}-${String(nm).padStart(2,'0')}`;sugStart=1;sugEnd=15;}
+
+  // Default suggested label
+  const[sy,sm]=sugMonth.split('-').map(Number);
+  const mNames=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
+  const sugLabel=`Q${sugStart===1?1:2} ${mNames[sm-1]} ${sy}`;
+
+  // Build initial genList from current employees
+  genList={};
+  Object.keys(AREA_META).forEach(k=>{
+    genList[k]=(employees[k]||[]).map(e=>({...e,include:true}));
+  });
+
+  document.getElementById('content').innerHTML=buildGenHTML(sugMonth,sugStart,sugEnd,sugLabel);
+}
+
+function buildGenHTML(sugMonth,sugStart,sugEnd,sugLabel){
+  const areaKeys=Object.keys(AREA_META);
+  const hasAny=areaKeys.some(k=>employees[k]?.length>0);
+
+  const areaSections=areaKeys.map(k=>{
+    const m=AREA_META[k];
+    const list=genList[k]||[];
+    const incl=list.filter(e=>e.include);
+    const rows=list.map((e,i)=>`
+      <div class="gen-emp-row" id="genrow-${k}-${i}">
+        <span class="${rCls(e.role)}" style="flex-shrink:0">${e.role}</span>
+        <span style="flex:1;font-size:11px;font-weight:600;color:${e.include?'#222':'#bbb'};text-decoration:${e.include?'none':'line-through'}">${e.name}</span>
+        <span style="font-size:10px;color:#aaa;margin-right:4px">${e.bs||'—'}</span>
+        ${e.include
+          ?`<button class="gen-emp-x" onclick="genToggleEmp('${k}',${i},false)" title="Quitar del horario futuro">✕</button>`
+          :`<button class="gen-emp-add" onclick="genToggleEmp('${k}',${i},true)" title="Volver a incluir">↩</button>`}
+      </div>`).join('')||`<div style="padding:8px 12px;font-size:11px;color:#bbb;font-style:italic">Sin empleados</div>`;
+
+    return`
+    <div class="gen-area-block">
+      <div class="gen-area-hdr">
+        <span style="color:${m.color};font-weight:800;font-size:12px">${m.icon} ${m.label}</span>
+        <span class="gen-count-badge" style="background:${m.color}22;color:${m.color}">${incl.length} de ${list.length}</span>
+        <div style="margin-left:auto;display:flex;gap:5px;align-items:center">
+          <input class="gen-srch" type="text" placeholder="Buscar en DB…" oninput="genSearchDB('${k}',this.value)"
+            style="padding:3px 7px;border:1.5px solid #dde;border-radius:4px;font-size:11px;width:130px">
+          <div class="gen-srch-results" id="gsr-${k}"></div>
+        </div>
+      </div>
+      <div class="gen-emp-list" id="geml-${k}">${rows}</div>
+    </div>`;
+  }).join('');
+
+  return`
+  <div class="gen-panel">
+    <h3>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0d47a1" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><polyline points="9 16 11 18 15 14"/></svg>
+      Nueva Quincena — Horarios Futuros
+    </h3>
+    <div class="info-box">Copia profunda de los empleados — el horario actual <strong>no se modifica</strong>. Podés quitar o agregar empleados antes de generar.</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+      <div class="mf" style="flex:1;min-width:140px"><label>Etiqueta</label>
+        <input type="text" id="gen-label" value="${sugLabel}" style="width:100%;padding:6px 9px;border:1.5px solid #ccc;border-radius:6px;font-size:13px">
+      </div>
+      <div class="mf" style="flex:1;min-width:120px"><label>Mes</label>
+        <input type="month" id="gen-month" value="${sugMonth}" style="width:100%;padding:6px 9px;border:1.5px solid #ccc;border-radius:6px;font-size:13px">
+      </div>
+      <div class="mf" style="min-width:70px"><label>Desde</label>
+        <input type="number" id="gen-start" value="${sugStart}" min="1" max="31" style="width:100%;padding:6px 9px;border:1.5px solid #ccc;border-radius:6px;font-size:13px">
+      </div>
+      <div class="mf" style="min-width:70px"><label>Hasta</label>
+        <input type="number" id="gen-end" value="${sugEnd}" min="1" max="31" style="width:100%;padding:7px 9px;border:1.5px solid #ccc;border-radius:6px;font-size:13px">
+      </div>
+    </div>
+
+    <p style="font-size:11px;font-weight:700;color:#555;margin-bottom:8px">Empleados por área — clic ✕ para quitar, buscá en DB para agregar:</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-bottom:14px">
+      ${areaSections}
+    </div>
+
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button class="btn btn-blue" onclick="doGenerate()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10"/></svg>
+        Generar quincena futura
+      </button>
+      <span style="font-size:11px;color:#888">El horario actual no cambia.</span>
+    </div>
+  </div>`;
+}
+
+function genToggleEmp(area,idx,include){
+  if(genList[area]&&genList[area][idx]!==undefined){
+    genList[area][idx].include=include;
+    // Re-render just the list rows
+    const list=genList[area];
+    const el=document.getElementById('geml-'+area);
+    if(!el)return;
+    el.innerHTML=list.map((e,i)=>`
+      <div class="gen-emp-row">
+        <span class="${rCls(e.role)}" style="flex-shrink:0">${e.role}</span>
+        <span style="flex:1;font-size:11px;font-weight:600;color:${e.include?'#222':'#bbb'};text-decoration:${e.include?'none':'line-through'}">${e.name}</span>
+        <span style="font-size:10px;color:#aaa;margin-right:4px">${e.bs||'—'}</span>
+        ${e.include
+          ?`<button class="gen-emp-x" onclick="genToggleEmp('${area}',${i},false)">✕</button>`
+          :`<button class="gen-emp-add" onclick="genToggleEmp('${area}',${i},true)">↩</button>`}
+      </div>`).join('')||`<div style="padding:8px 12px;font-size:11px;color:#bbb;font-style:italic">Sin empleados</div>`;
+    // Update badge
+    const incl=list.filter(e=>e.include).length;
+    const hdr=el.previousElementSibling;
+    if(hdr){const b=hdr.querySelector('.gen-count-badge');if(b)b.textContent=`${incl} de ${list.length}`;}
+  }
+}
+
+function genSearchDB(area,q){
+  const res=document.getElementById('gsr-'+area);
+  if(!res)return;
+  if(!q||q.length<2){res.innerHTML='';return;}
+  const up=q.toUpperCase();
+  const hits=empDB.filter(e=>e.name.includes(up)).slice(0,5);
+  if(!hits.length){res.innerHTML='';return;}
+  res.innerHTML=`<div class="gen-srch-drop">${hits.map(e=>`
+    <div class="gen-srch-item" onclick="genAddFromDB('${area}','${e.name.replace(/'/g,"\\'")}','${e.role}',this.closest('.gen-area-block').querySelector('input'))">
+      <span class="${rCls(e.role)}" style="font-size:9px;padding:1px 4px;border-radius:2px">${e.role}</span>
+      <span style="font-size:11px;font-weight:600">${e.name.replace(new RegExp(up,'g'),m=>`<mark>${m}</mark>`)}</span>
+    </div>`).join('')}</div>`;
+}
+
+function genAddFromDB(area,name,role,inputEl){
+  if(!genList[area])genList[area]=[];
+  if(genList[area].find(e=>e.name===name)){alert('Ya está en la lista');return;}
+  // Find turno default from current employees or default to first turno
+  const existing=employees[area]?.find(e=>e.name===name);
+  const turno=existing?.turno||TABS[area]?.turnos[0]?.id||1;
+  const bs=existing?.bs||TABS[area]?.turnos.find(t=>t.id==turno)?.ds||'';
+  genList[area].push({name,role,turno,bs,include:true});
+  if(inputEl)inputEl.value='';
+  const sr=inputEl?.parentElement?.querySelector('.gen-srch-results');
+  if(sr)sr.innerHTML='';
+  // Re-render the list
+  genToggleEmp(area,genList[area].length-1,true);
+}
+
+function doGenerate(){
+  const lbl=document.getElementById('gen-label')?.value||'Nueva quincena';
+  const nm=document.getElementById('gen-month').value;
+  const ns=parseInt(document.getElementById('gen-start').value);
+  const ne=parseInt(document.getElementById('gen-end').value);
+  if(!nm||isNaN(ns)||isNaN(ne)||ns>ne){alert('Verifica los datos de la quincena');return;}
+
+  const areas={pst:[],tda:[],caf:[],mtto:[],adm:[]};
+  let count=0;
+  Object.keys(genList).forEach(k=>{
+    const incl=genList[k].filter(e=>e.include);
+    if(!incl.length)return;
+    areas[k]=incl.map(emp=>{
+      const days={};
+      const ds=emp.bs||TABS[k]?.turnos.find(t=>t.id==emp.turno)?.ds||'';
+      for(let i=ns;i<=ne;i++)days[i]=ds;
+      count++;
+      return{...emp,days:{...days}};
+    });
+  });
+
+  if(!count){alert('No hay empleados incluidos');return;}
+
+  const qid='q_'+Date.now();
+  futureSchedules.push({id:qid,label:lbl,month:nm,startDay:ns,endDay:ne,createdAt:new Date().toISOString(),areas});
+  futActiveQid=qid;
+  futActiveArea=Object.keys(areas).find(k=>areas[k].length>0)||'pst';
+  updateFutureBadge();
+  switchTab('fut',document.getElementById('nav-fut'));
+}
+// stub — old preview not needed anymore
+function updateGenPreview(){}
+
+// ══════════════════════════════════════════════
+// HORARIOS FUTUROS
+// ══════════════════════════════════════════════
+const AREA_META={
+  pst:{label:'Pista',color:'#C8102E',icon:'⛽'},
+  tda:{label:'Tienda',color:'#F9A825',icon:'🏪'},
+  caf:{label:'Cafetería',color:'#E65100',icon:'☕'},
+  mtto:{label:'MTTO',color:'#2E7D32',icon:'🔧'},
+  adm:{label:'Admin',color:'#6A1B9A',icon:'📋'},
+};
+
+function renderFutLayerTabs(){
+  const el=document.getElementById('fut-tabs-list');
+  if(!el)return;
+  el.innerHTML=futureSchedules.map(q=>`
+    <div class="fut-layer-tab${futActiveQid===q.id?' active':''}" onclick="futSelectQ('${q.id}')">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      ${q.label}
+      <span class="fut-badge">${q.month} · ${q.startDay}–${q.endDay}</span>
+      <button class="fut-close" onclick="event.stopPropagation();deleteFutQ('${q.id}')" title="Eliminar quincena">×</button>
+    </div>`).join('');
+}
+
+function renderFut(){
+  updateTopbar();
+  document.getElementById('fut-layer-tabs').style.display='flex';
+  renderFutLayerTabs();
+
+  if(!futureSchedules.length){
+    document.getElementById('fut-area-tabs').style.display='none';
+    document.getElementById('fut-q-bar').style.display='none';
+    document.getElementById('content').innerHTML=`
+      <div class="fut-empty-state">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><polyline points="9 16 11 18 15 14"/></svg>
+        <h3>Sin horarios futuros</h3>
+        <p>Generá una nueva quincena desde el botón <strong>"Nueva quincena"</strong> arriba, o desde la sección <strong>Generar Hor. Sig.</strong> en el menú.</p>
+        <button class="btn btn-blue" onclick="switchTab('gen',document.getElementById('nav-gen-fake'))">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Generar nueva quincena
+        </button>
+      </div>`;
+    return;
+  }
+
+  // Ensure valid active quincena
+  if(!futActiveQid||!futureSchedules.find(q=>q.id===futActiveQid)){
+    futActiveQid=futureSchedules[0].id;
+  }
+  const q=futureSchedules.find(q=>q.id===futActiveQid);
+
+  // Ensure valid area
+  const availAreas=Object.keys(AREA_META).filter(k=>q.areas[k]&&q.areas[k].length>0);
+  if(!availAreas.includes(futActiveArea))futActiveArea=availAreas[0]||'pst';
+
+  // Area sub-tabs
+  const areaTabsEl=document.getElementById('fut-area-tabs');
+  areaTabsEl.style.display='flex';
+  areaTabsEl.innerHTML=Object.entries(AREA_META).map(([k,m])=>{
+    const cnt=q.areas[k]?.length||0;
+    if(!cnt)return'';
+    return`<button class="fut-area-tab${futActiveArea===k?' active':''}"
+      style="${futActiveArea===k?`color:${m.color};border-bottom-color:${m.color}`:''}"
+      onclick="futActiveArea='${k}';renderFut()">
+      ${m.icon} ${m.label}
+      <span style="font-size:9px;background:${m.color}22;color:${m.color};padding:1px 5px;border-radius:8px;font-weight:700;margin-left:3px">${cnt}</span>
+    </button>`;
+  }).join('');
+
+  // Q bar
+  const qBar=document.getElementById('fut-q-bar');
+  qBar.style.display='flex';
+  const[yr,mo]=q.month.split('-').map(Number);
+  const monthLbl=new Date(yr,mo-1,1).toLocaleDateString('es-ES',{month:'long',year:'numeric'}).toUpperCase();
+  qBar.innerHTML=`
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0d47a1" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <span class="fut-q-label">${q.label}</span>
+    <span class="fut-q-meta">${monthLbl} · Días ${q.startDay} al ${q.endDay}</span>
+    <span class="fut-q-meta">·</span>
+    <span class="fut-q-meta">Creado ${new Date(q.createdAt).toLocaleDateString('es-ES')}</span>
+    <div class="fut-q-actions">
+      <button class="btn btn-outline btn-sm" onclick="activateAsCurrent('${q.id}')" title="Pasar a horario actual">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Activar como actual
+      </button>
+      <button class="btn btn-outline btn-sm" onclick="deleteFutQ('${q.id}')">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#c00" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        Eliminar
+      </button>
+    </div>`;
+
+  // Render the schedule for active area
+  renderFutSchedule(q, futActiveArea);
+}
+
+function renderFutSchedule(q, areaKey){
+  const tab=TABS[areaKey];
+  const emps=q.areas[areaKey]||[];
+  const[yr,mo]=q.month.split('-').map(Number);
+  const isHora=tab.isHora;
+  const days=[];
+  for(let d=q.startDay;d<=q.endDay;d++){
+    const dt=new Date(yr,mo-1,d);
+    days.push({num:d,dn:DAYS_ES[dt.getDay()],sun:dt.getDay()===0});
+  }
+  const aM=AREA_META[areaKey];
+
+  let h=`<div class="sched-title" style="color:${aM.color}">${tab.label} — ${document.getElementById('station').value}</div>
+  <div class="sched-sub">${q.label} · Días ${q.startDay} al ${q.endDay}</div>
+  <div style="overflow-x:auto"><table class="sched"><thead>
+  <tr class="h-main">
+    <th colspan="2" style="text-align:left;padding-left:8px">NOMBRES</th>
+    <th class="xc"></th>
+    ${days.map(d=>`<th class="${d.sun?'is-sun':''}">${d.dn}</th>`).join('')}
+  </tr>
+  <tr class="h-date"><th colspan="2"></th><th class="xc"></th>
+    ${days.map(d=>`<th class="${d.sun?'is-sun':''}">${d.num}</th>`).join('')}
+  </tr></thead><tbody>`;
+
+  tab.turnos.forEach(turno=>{
+    const te=sortTurno(emps.filter(e=>e.turno==turno.id));
+    h+=`<tr class="th-r"><td colspan="${3+days.length}">${turno.label}${turno.sub?` <span style="font-weight:400;font-style:italic;font-size:10px">${turno.sub}</span>`:''}</td></tr>`;
+    te.forEach(emp=>{
+      const ei=emps.indexOf(emp);
+      h+=`<tr><td class="nc" style="${emp.role==='JP'?'color:#C8102E':''}">${emp.name}</td>
+        ${roleCellHTML(emp,ei,q.id,areaKey,true)}
+        <td style="padding:0;border:none;width:0"></td>`;
+      days.forEach(d=>{
+        const s=emp.days[d.num]||'';
+        if(isHora&&s!=='LIBRE'&&!s.startsWith('VACA')){
+          h+=`<td class="dc hm ${d.sun?'is-sun':''} s-hora" onclick="futOpenHoraPop(event,'${q.id}','${areaKey}',${ei},${d.num})">${s?fmtHora(s):'—'}</td>`;
+        } else {
+          h+=`<td class="dc ${sCls(s,isHora)}${d.sun?' is-sun':''}" onclick="futOpenCtx(event,'${q.id}','${areaKey}',${ei},${d.num})" oncontextmenu="futOpenCtx(event,'${q.id}','${areaKey}',${ei},${d.num})">${s}</td>`;
+        }
+      });
+      h+=`</tr>`;
+    });
+    if(!te.length)h+=`<tr><td colspan="${3+days.length}" style="color:#bbb;text-align:center;padding:6px;font-size:11px;font-style:italic">Sin empleados en este turno</td></tr>`;
+  });
+
+  h+=`</tbody></table></div>
+  <div style="margin-top:9px;display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn btn-dark btn-sm" onclick="futAddEmp('${q.id}','${areaKey}')">+ Agregar empleado</button>
+  </div>`;
+  document.getElementById('content').innerHTML=h;
+}
+
+// Future schedule cell editing — reuse ctx-menu with future target
+let futCtxTarget=null;
+function futOpenCtx(e,qid,area,ei,day){
+  e.preventDefault();e.stopPropagation();
+  futCtxTarget={qid,area,ei,day};ctxTarget=null;
+  const m=document.getElementById('ctx-menu');m.style.display='block';
+  let x=e.clientX,y=e.clientY;
+  if(x+185>window.innerWidth)x=window.innerWidth-195;
+  if(y+310>window.innerHeight)y=window.innerHeight-320;
+  m.style.left=x+'px';m.style.top=y+'px';
+  document.getElementById('ctx-tda').style.display=area==='tda'?'block':'none';
+  document.getElementById('ctx-caf').style.display=area==='caf'?'block':'none';
+}
+function futOpenHoraPop(e,qid,area,ei,day){
+  const q=futureSchedules.find(q=>q.id===qid);if(!q)return;
+  const emp=q.areas[area][ei];
+  const cur=emp.days[day]||'';
+  let f='09:00',t='17:00';
+  if(cur&&cur.includes('-')&&!cur.startsWith('VACA'))[f,t]=cur.split('-');
+  document.getElementById('hp-f').value=f;document.getElementById('hp-t').value=t;
+  const presets=TABS[area]?.presets||[];
+  document.getElementById('hp-presets').innerHTML=presets.map(p=>{
+    const[pf,pt]=p.split('-');
+    return`<button class="btn btn-outline btn-sm" style="font-size:9px;padding:2px 7px" onclick="setPreset('${pf}','${pt}')">${fmtT(pf)}–${fmtT(pt)}</button>`;
+  }).join('');
+  horaTarget=null;
+  futCtxTarget={qid,area,ei,day,isHora:true};
+  const pop=document.getElementById('hora-pop');pop.style.display='block';
+  let x=e.clientX+4,y=e.clientY+4;
+  if(x+210>window.innerWidth)x=window.innerWidth-220;
+  if(y+160>window.innerHeight)y=window.innerHeight-170;
+  pop.style.left=x+'px';pop.style.top=y+'px';
+}
+
+function futSelectQ(qid){futActiveQid=qid;renderFut();}
+function deleteFutQ(qid){
+  if(!confirm('¿Eliminar esta quincena futura?'))return;
+  futureSchedules=futureSchedules.filter(q=>q.id!==qid);
+  if(futActiveQid===qid)futActiveQid=futureSchedules[0]?.id||null;
+  updateFutureBadge();renderFut();
+}
+function activateAsCurrent(qid){
+  const q=futureSchedules.find(x=>x.id===qid);if(!q)return;
+  if(!confirm(`¿Activar "${q.label}" como horario actual?\n\nEsto reemplazará los empleados actuales de las áreas generadas en esta quincena. Los horarios actuales de áreas no incluidas se mantienen.`))return;
+  Object.keys(q.areas).forEach(k=>{if(q.areas[k].length>0)employees[k]=q.areas[k].map(e=>({...e,days:{...e.days}}));});
+  document.getElementById('month-picker').value=q.month;
+  document.getElementById('d-start').value=q.startDay;
+  document.getElementById('d-end').value=q.endDay;
+  // Remove from futures
+  futureSchedules=futureSchedules.filter(x=>x.id!==qid);
+  if(futActiveQid===qid)futActiveQid=futureSchedules[0]?.id||null;
+  updateFutureBadge();
+  alert(`✅ "${q.label}" activado como horario actual.`);
+  switchTab('pst',document.getElementById('nav-pst'));
+}
+function futAddEmp(qid,area){
+  // Temporarily set currentTab context for modal reuse
+  const prevTab=currentTab;
+  currentTab=area;
+  // Store fut context so addEmp knows where to save
+  window._futAddTarget={qid,area};
+  openAddModal();
+  currentTab=prevTab;
+}
+
+// ══════════════════════════════════════════════
+// CONTROL DE HORAS
+// ══════════════════════════════════════════════
+function renderCtrl(){
+  updateTopbar();
+
+  // Build turno hours editor rows
+  const statusKeys=['T1','T2','T3','TDA','CAF','MTTO','ADM','9-5PM','T2 TIENDA','LIBRE','VACA.'];
+  const thrRows=statusKeys.map(k=>`
+    <div class="thr">
+      <span class="tl"><span class="${sCls(k,false)||'s-custom'}" style="font-size:10px;padding:1px 6px;border-radius:3px;display:inline-block">${k||'—'}</span></span>
+      <input type="number" value="${ctrl.turnoHrs[k]||0}" min="0" max="24" step="0.5"
+        style="width:58px;padding:4px 7px;border:1.5px solid #dde;border-radius:5px;font-size:12px"
+        onchange="ctrl.turnoHrs['${k}']=parseFloat(this.value)||0;ctrlCalc()">
+      <span style="font-size:11px;color:#888">hrs/día</span>
+    </div>`).join('');
+
+  const h=`
+  <div class="ctrl-panel">
+    <h3>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0277BD" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Control — Nocturnidad y Horas Extras
+    </h3>
+    <div class="info-box" style="background:#f3e5f5;color:#4a0072">
+      Muestra <strong>horas de nocturnidad</strong> (7PM–6AM) por día y <strong>horas extras</strong> por período. T3 = 3h extras <strong>una sola vez</strong> por período (no por día). T2 = 2h noct por día trabajado.
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px">
+      <div class="mf" style="margin:0"><label>Desde fecha</label>
+        <input type="date" id="ctrl-from" value="${ctrl.dateFrom}" onchange="ctrl.dateFrom=this.value;ctrlCalc()" style="padding:6px 9px;border:1.5px solid #ccc;border-radius:6px;font-size:13px">
+      </div>
+      <div class="mf" style="margin:0"><label>Hasta fecha</label>
+        <input type="date" id="ctrl-to" value="${ctrl.dateTo}" onchange="ctrl.dateTo=this.value;ctrlCalc()" style="padding:6px 9px;border:1.5px solid #ccc;border-radius:6px;font-size:13px">
+      </div>
+      <div class="mf" style="margin:0"><label>Horario fuente</label>
+        <select id="ctrl-src" onchange="ctrl.srcTab=this.value;ctrlCalc()" style="padding:6px 9px;border:1.5px solid #ccc;border-radius:6px;font-size:13px">
+          <option value="pst" ${ctrl.srcTab==='pst'?'selected':''}>Pista</option>
+          <option value="tda" ${ctrl.srcTab==='tda'?'selected':''}>Tienda</option>
+          <option value="caf" ${ctrl.srcTab==='caf'?'selected':''}>Cafetería</option>
+          <option value="mtto" ${ctrl.srcTab==='mtto'?'selected':''}>MTTO</option>
+          <option value="adm" ${ctrl.srcTab==='adm'?'selected':''}>Admin</option>
+        </select>
+      </div>
+      <button class="btn btn-teal btn-sm" onclick="ctrlCalc()">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Calcular
+      </button>
+    </div>
+
+    <!-- Turno hours config -->
+    <details style="margin-bottom:12px">
+      <summary style="font-size:11px;font-weight:700;color:#555;cursor:pointer;user-select:none;padding:5px 0">⚙ Configurar horas por estado de turno</summary>
+      <div class="turno-hrs-editor" style="margin-top:8px">
+        <h4>Horas de trabajo por estado (editable):</h4>
+        ${thrRows}
+      </div>
+    </details>
+
+    <div id="ctrl-result"></div>
+  </div>`;
+
+  document.getElementById('content').innerHTML=h;
+  ctrlCalc();
+}
+
+function updateFutureBadge(){
+  const badge=document.getElementById('future-count-badge');
+  if(!badge)return;
+  const n=futureSchedules.length;
+  badge.style.display=n>0?'inline':'none';
+  badge.textContent=n;
+}
+
+// ══════════════════════════════════════════════
+// CONTROL DE HORAS — Nocturnidad + Horas Extras
+// ══════════════════════════════════════════════
+// Nocturnidad: 19:00 – 06:00 (next day)
+// T3 siempre = 3 hrs extras fijas
+// Turno definitions (horas absolutas):
+//   T1: 05:00 – 13:00  → 8h normal, 0 noct, 0 extra
+//   T2: 13:00 – 21:00  → 8h normal, 2h noct (19-21), 0 extra
+//   T3: 21:00 – 05:00  → 8h (3 noct+extra blend), 8h noct, 3 extra fijas
+
+// T3 gets 3 extras ONCE per period, not per day
+// Nocturnidad window: 19:00 (7PM) – 06:00 (6AM next day)
+// T1: 5AM–1PM  → 0h noct
+// T2: 1PM–9PM  → 2h noct (7PM–9PM)
+// T3: 9PM–5AM  → 8h noct (all within 7PM–6AM)
+
+const TURNO_DEF={
+  'T1':      {normal:8, noct:0, extra:0, from:5,  to:13},
+  'T2':      {normal:6, noct:2, extra:0, from:13, to:21},
+  'T3':      {normal:0, noct:8, extra:3, from:21, to:29},
+  'TDA':     {normal:8, noct:0, extra:0, from:5,  to:13},
+  'CAF':     {normal:8, noct:0, extra:0, from:5,  to:13},
+  'MTTO':    {normal:8, noct:0, extra:0, from:7,  to:15},
+  'ADM':     {normal:8, noct:0, extra:0, from:8,  to:17},
+  '9-5PM':   {normal:8, noct:0, extra:0, from:9,  to:17},
+  'T2 TIENDA':{normal:6,noct:2, extra:0, from:13, to:21},
+  'LIBRE':   {normal:0, noct:0, extra:0},
+  'VACA.':   {normal:0, noct:0, extra:0},
+  '':        {normal:0, noct:0, extra:0},
+};
+const NOCT_START=19, NOCT_END=30; // 19:00–06:00 (30=6AM next day)
+
+function calcNoctFromHoraStr(s){
+  // s = "HH:MM-HH:MM" range
+  if(!s||!s.includes('-'))return{normal:0,noct:0,extra:0};
+  const[fs,ts]=s.split('-');
+  let fh=parseInt(fs.split(':')[0]),fm=parseInt(fs.split(':')[1])||0;
+  let th=parseInt(ts.split(':')[0]),tm=parseInt(ts.split(':')[1])||0;
+  // Convert to decimal hours
+  let start=fh+fm/60, end=th+tm/60;
+  if(end<=start) end+=24; // overnight
+  const totalHrs=end-start;
+  // Noct window: 19–30 (6AM)
+  const noctS=Math.max(start,NOCT_START);
+  const noctE=Math.min(end,NOCT_END);
+  const noct=Math.max(0,noctE-noctS);
+  const normal=totalHrs-noct;
+  return{normal:Math.max(0,normal),noct,extra:0};
+}
+
+function ctrlCalc(){
+  const fromStr=document.getElementById('ctrl-from')?.value||ctrl.dateFrom;
+  const toStr=document.getElementById('ctrl-to')?.value||ctrl.dateTo;
+  ctrl.dateFrom=fromStr; ctrl.dateTo=toStr;
+  ctrl.srcTab=document.getElementById('ctrl-src')?.value||ctrl.srcTab;
+  const emps=employees[ctrl.srcTab];
+  if(!emps.length){document.getElementById('ctrl-result').innerHTML='<p style="color:#bbb;font-size:12px;padding:10px 0">Sin empleados.</p>';return;}
+  const[fyr,fmo,fdy]=fromStr.split('-').map(Number);
+  const[tyr,tmo,tdy]=toStr.split('-').map(Number);
+  const dates=[];
+  let cur=new Date(fyr,fmo-1,fdy);
+  const end=new Date(tyr,tmo-1,tdy);
+  while(cur<=end){
+    dates.push({yr:cur.getFullYear(),mo:cur.getMonth()+1,dy:cur.getDate(),dn:DAYS_ES[cur.getDay()],sun:cur.getDay()===0});
+    cur.setDate(cur.getDate()+1);
+  }
+  if(!dates.length){document.getElementById('ctrl-result').innerHTML='<p style="color:#c00;font-size:12px">Rango inválido.</p>';return;}
+  const curYear=parseInt(document.getElementById('month-picker').value.split('-')[0]);
+  const curMonth=parseInt(document.getElementById('month-picker').value.split('-')[1]);
+  let headerHTML=`<div class="ctrl-header-days" style="padding-left:178px">`;
+  dates.forEach(d=>{headerHTML+=`<span class="ctrl-hd${d.sun?' sun':''}">${d.dn}<br><span style="font-size:8px">${d.mo}/${d.dy}</span></span>`;});
+  headerHTML+=`<span class="ctrl-hd" style="min-width:58px;color:#6A1B9A">🌙 Noct.</span><span class="ctrl-hd" style="min-width:58px;color:#C8102E">⚡ Extras</span></div>`;
+  let rowsHTML='';
+  emps.forEach(emp=>{
+    let totNoct=0,totX=0; let cells=''; let hasUnk=false;
+    let t3DaysWorked=0; // count T3 days to apply 3 extras only once per period
+
+    dates.forEach(d=>{
+      let s=null;
+      if(d.yr===curYear&&d.mo===curMonth) s=emp.days[d.dy]??'';
+      else {
+        // Check prev quincena stored in days2
+        const pk=prevSchedules[ctrl.srcTab];
+        if(pk&&pk.employees){
+          const prevEmp=pk.employees.find(e=>e.name===emp.name);
+          if(prevEmp) s=prevEmp.days[d.dy]??null;
+        }
+        if(s===null) s=(emp.days2&&emp.days2[d.dy]!==undefined)?emp.days2[d.dy]:null;
+      }
+
+      if(s===null){
+        cells+=`<span class="ctrl-cell cc-empty" title="${d.dn} ${d.mo}/${d.dy} — no cargado">?</span>`;
+        hasUnk=true; return;
+      }
+      if(s==='LIBRE'){cells+=`<span class="ctrl-cell cc-libre" title="Libre">L</span>`;return;}
+      if(s.startsWith('VACA')){cells+=`<span class="ctrl-cell cc-vaca" title="Vacaciones">V</span>`;return;}
+
+      let noct=0,disp='',cls='';
+
+      if(s.includes('-')&&!s.startsWith('VACA')){
+        // Hora range (MTTO/ADM)
+        const r=calcNoctFromHoraStr(s);
+        noct=r.noct;
+        disp=noct>0?`${noct%1===0?noct:noct.toFixed(1)}h`:'—';
+        cls='cc-hora';
+      } else {
+        const def=TURNO_DEF[s]||{normal:8,noct:0,extra:0};
+        noct=def.noct;
+        if(s==='T3') t3DaysWorked++;
+        // Show noct hours in cell — always show the number even if 0 for worked days
+        disp=noct>0?`${noct}h`:'—';
+        cls=s==='T1'?'cc-t1':s==='T2'?'cc-t2':s==='T3'?'cc-t3':'cc-prev';
+      }
+
+      totNoct+=noct;
+      const tip=`${d.dn} ${d.mo}/${d.dy} — ${s}: ${noct}h nocturnidad`;
+      cells+=`<span class="ctrl-cell ${cls}" title="${tip}">${disp}</span>`;
+    });
+
+    // Extras: T3 workers get 3h ONCE per period (not per day)
+    totX = t3DaysWorked > 0 ? 3 : 0;
+
+    rowsHTML+=`<div class="ctrl-emp-row">
+      <span class="ctrl-emp-name"><span class="${rCls(emp.role)}" style="margin-right:4px">${emp.role}</span>${emp.name}</span>
+      <div class="ctrl-day-block">${cells}</div>
+      <span class="ctrl-total-cell" style="color:#6A1B9A;border-color:#6A1B9A;min-width:58px;font-size:12px;font-weight:800">${totNoct>0?totNoct+'h':'—'}</span>
+      <span class="ctrl-total-cell" style="color:#C8102E;border-color:#C8102E;min-width:58px;font-size:12px;font-weight:800">${totX>0?totX+'h':'—'}</span>
+    </div>`;
+  });
+  const curMLbl=new Date(curYear,curMonth-1,1).toLocaleDateString('es-ES',{month:'long',year:'numeric'}).toUpperCase();
+  document.getElementById('ctrl-result').innerHTML=`
+    <div style="background:#f8f9fc;border-radius:8px;padding:10px 13px;margin-bottom:9px;font-size:11px;color:#555;font-weight:600">
+      Período: <strong style="color:#0277BD">${fromStr} al ${toStr}</strong> · ${dates.length} días · Quincena cargada: <strong>${curMLbl} ${startDay}–${endDay}</strong>
+      ${dates.some(d=>!(d.yr===curYear&&d.mo===curMonth))?`<span style="background:#fff3b0;color:#7d5a00;font-size:10px;padding:1px 7px;border-radius:8px;margin-left:6px">⚠ Días sin cargar = ?</span>`:''}
+    </div>
+    ${headerHTML}
+    <div style="border:1.5px solid #e3f2fd;border-radius:8px;overflow:hidden">${rowsHTML||'<div style="padding:14px;color:#bbb;text-align:center;font-size:12px">Sin empleados</div>'}</div>
+    <div class="ctrl-legend" style="margin-top:10px">
+      <span class="ctrl-leg-item"><span class="ctrl-leg-dot" style="background:#dbeafe;border:1px solid #93c5fd"></span>T1 — 0h noct</span>
+      <span class="ctrl-leg-item"><span class="ctrl-leg-dot" style="background:#fef3c7;border:1px solid #fcd34d"></span>T2 — 2h noct/día (7PM–9PM)</span>
+      <span class="ctrl-leg-item"><span class="ctrl-leg-dot" style="background:#f3e8ff;border:1px solid #d8b4fe"></span>T3 — 8h noct/día · 3h extra <em>1 vez</em> por período</span>
+      <span class="ctrl-leg-item"><span class="ctrl-leg-dot" style="background:#e8f5e9;border:1px solid #a5d6a7"></span>Hora rango — noct calculada</span>
+      <span class="ctrl-leg-item"><span class="ctrl-leg-dot" style="background:var(--libre-bg)"></span>L=Libre · <span class="ctrl-leg-dot" style="background:var(--vaca-bg);margin-left:4px"></span>V=Vacaciones · <span style="margin-left:4px">?=no cargado</span></span>
+      <span class="ctrl-leg-item" style="font-weight:700;color:#6A1B9A">🌙 Nocturnidad: 7PM – 6AM</span>
+    </div>`;
+}
+// ══════════════════════════════════════════════
+function openCtx(e,ei,day){
+  e.preventDefault();e.stopPropagation();
+  ctxTarget={ei,day};
+  const m=document.getElementById('ctx-menu');
+  m.style.display='block';
+  let x=e.clientX,y=e.clientY;
+  if(x+185>window.innerWidth)x=window.innerWidth-195;
+  if(y+310>window.innerHeight)y=window.innerHeight-320;
+  m.style.left=x+'px';m.style.top=y+'px';
+}
+function closeCtx(){document.getElementById('ctx-menu').style.display='none';ctxTarget=null;futCtxTarget=null;}
+function setS(s){
+  if(futCtxTarget&&!futCtxTarget.isHora){
+    const q=futureSchedules.find(q=>q.id===futCtxTarget.qid);
+    if(q)q.areas[futCtxTarget.area][futCtxTarget.ei].days[futCtxTarget.day]=s;
+    closeCtx();renderFut();return;
+  }
+  if(!ctxTarget)return;
+  employees[currentTab][ctxTarget.ei].days[ctxTarget.day]=s;closeCtx();rerender();
+}
+function clearCell(){
+  if(futCtxTarget&&!futCtxTarget.isHora){
+    const q=futureSchedules.find(q=>q.id===futCtxTarget.qid);
+    if(q)q.areas[futCtxTarget.area][futCtxTarget.ei].days[futCtxTarget.day]='';
+    closeCtx();renderFut();return;
+  }
+  if(!ctxTarget)return;
+  employees[currentTab][ctxTarget.ei].days[ctxTarget.day]='';closeCtx();rerender();
+}
+document.addEventListener('click',e=>{
+  if(!document.getElementById('ctx-menu').contains(e.target))closeCtx();
+  if(!document.getElementById('hora-pop').contains(e.target)&&!e.target.closest('td.hm'))closeHoraPop();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCtx();closeHoraPop();['add-modal','empdb-modal'].forEach(closeModal);}});
+
+// ══════════════════════════════════════════════
+// HORA POPUP
+// ══════════════════════════════════════════════
+function openHoraPop(e,ei,day){
+  e.stopPropagation();
+  horaTarget={ei,day};
+  const cur=employees[currentTab][ei].days[day]||'';
+  let f='09:00',t='17:00';
+  if(cur&&cur.includes('-')&&!cur.startsWith('VACA'))[f,t]=cur.split('-');
+  document.getElementById('hp-f').value=f;
+  document.getElementById('hp-t').value=t;
+  const presets=TABS[currentTab]?.presets||[];
+  document.getElementById('hp-presets').innerHTML=presets.map(p=>{
+    const[pf,pt]=p.split('-');
+    return`<button class="btn btn-outline btn-sm" style="font-size:9px;padding:2px 7px" onclick="setPreset('${pf}','${pt}')">${fmtT(pf)}–${fmtT(pt)}</button>`;
+  }).join('');
+  const pop=document.getElementById('hora-pop');
+  pop.style.display='block';
+  let x=e.clientX+4,y=e.clientY+4;
+  if(x+210>window.innerWidth)x=window.innerWidth-220;
+  if(y+160>window.innerHeight)y=window.innerHeight-170;
+  pop.style.left=x+'px';pop.style.top=y+'px';
+}
+function setPreset(f,t){document.getElementById('hp-f').value=f;document.getElementById('hp-t').value=t;}
+function applyHoraPop(){
+  const f=document.getElementById('hp-f').value;
+  const t=document.getElementById('hp-t').value;
+  if(!f||!t)return;
+  const val=f+'-'+t;
+  if(futCtxTarget&&futCtxTarget.isHora){
+    const q=futureSchedules.find(q=>q.id===futCtxTarget.qid);
+    if(q)q.areas[futCtxTarget.area][futCtxTarget.ei].days[futCtxTarget.day]=val;
+    closeHoraPop();renderFut();return;
+  }
+  if(!horaTarget)return;
+  employees[currentTab][horaTarget.ei].days[horaTarget.day]=val;
+  closeHoraPop();rerender();
+}
+function closeHoraPop(){document.getElementById('hora-pop').style.display='none';horaTarget=null;if(futCtxTarget&&futCtxTarget.isHora)futCtxTarget=null;}
+
+function getQkHora(){
+  return{f:document.getElementById('h-from').value,t:document.getElementById('h-to').value};}
+function applyHoraAll(){
+  const{f,t}=getQkHora();if(!f||!t){alert('Define el horario');return;}
+  const val=f+'-'+t;
+  employees[currentTab].forEach(emp=>{
+    getDays().forEach(d=>{const s=emp.days[d.num]||'';if(s!=='LIBRE'&&!s.startsWith('VACA'))emp.days[d.num]=val;});
+  });rerender();
+}
+function applyHoraDay(dn,tid){
+  const{f,t}=getQkHora();if(!f||!t){alert('Define el horario en la barra primero');return;}
+  const val=f+'-'+t;
+  employees[currentTab].filter(e=>e.turno==tid).forEach(emp=>{
+    const s=emp.days[dn]||'';if(s!=='LIBRE'&&!s.startsWith('VACA'))emp.days[dn]=val;
+  });rerender();
+}
+
+// ══════════════════════════════════════════════
+// MODALS
+// ══════════════════════════════════════════════
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+
+function openAddModal(){
+  const tab=TABS[currentTab];if(!tab)return;
+  document.getElementById('new-role').innerHTML=tab.roles.map(r=>`<option value="${r}">${r}</option>`).join('');
+  document.getElementById('new-turno').innerHTML=tab.turnos.map(t=>`<option value="${t.id}">${t.label}</option>`).join('');
+  document.getElementById('mf-hora').style.display=tab.isHora?'block':'none';
+  document.getElementById('mf-ds').style.display=tab.isHora?'none':'block';
+  if(!tab.isHora){
+    document.getElementById('new-ds').innerHTML=tab.statuses.map(s=>`<option value="${s}">${s}</option>`).join('');
+  } else {
+    const[f,t]=(tab.turnos[0].ds||'09:00-17:00').split('-');
+    document.getElementById('new-hf').value=f||'09:00';
+    document.getElementById('new-ht').value=t||'17:00';
+  }
+  document.getElementById('new-name').value='';
+  document.getElementById('ac-list').style.display='none';
+  openModal('add-modal');
+  setTimeout(()=>document.getElementById('new-name').focus(),100);
+}
+
+function addEmp(){
+  const name=document.getElementById('new-name').value.trim().toUpperCase();
+  if(!name){alert('Ingresa un nombre');return;}
+  const role=document.getElementById('new-role').value;
+  const tRaw=document.getElementById('new-turno').value;
+  const turno=isNaN(tRaw)?tRaw:parseInt(tRaw);
+  const tab=TABS[window._futAddTarget?.area||currentTab];
+  let ds;
+  if(tab.isHora){const f=document.getElementById('new-hf').value||'09:00';const t=document.getElementById('new-ht').value||'17:00';ds=f+'-'+t;}
+  else ds=document.getElementById('new-ds').value;
+  const days={};
+  // Use future quincena day range if applicable
+  const fat=window._futAddTarget;
+  const q=fat?futureSchedules.find(q=>q.id===fat.qid):null;
+  const dStart=q?q.startDay:startDay;
+  const dEnd=q?q.endDay:endDay;
+  for(let i=dStart;i<=dEnd;i++)days[i]=ds;
+  const emp={name,role,turno,bs:ds,days};
+  if(fat&&q){
+    q.areas[fat.area].push(emp);
+    window._futAddTarget=null;
+    if(!empDB.find(e=>e.name===name))empDB.push({name,role});
+    closeModal('add-modal');renderFut();
+  } else {
+    employees[currentTab].push(emp);
+    if(!empDB.find(e=>e.name===name))empDB.push({name,role});
+    closeModal('add-modal');rerender();
+  }
+}
+
+function deleteEmp(idx){
+  if(confirm('¿Eliminar este empleado del horario?')){employees[currentTab].splice(idx,1);rerender();}
+}
+
+// Autocomplete
+function acSearch(q){
+  const list=document.getElementById('ac-list');
+  if(!q||q.length<2){list.style.display='none';return;}
+  const up=q.toUpperCase();
+  const hits=empDB.filter(e=>e.name.includes(up)||e.name.split(' ').some(w=>w.startsWith(up)));
+  if(!hits.length){list.style.display='none';return;}
+  list.innerHTML=hits.slice(0,8).map(e=>{
+    const hl=e.name.replace(new RegExp(up.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),m=>`<mark>${m}</mark>`);
+    return`<div class="aci" onclick="acSel('${e.name.replace(/'/g,"\\'")}','${e.role}')"><span class="${rCls(e.role)} ar">${e.role}</span><span class="an">${hl}</span></div>`;
+  }).join('');
+  list.style.display='block';
+}
+function acSel(name,role){
+  document.getElementById('new-name').value=name;
+  document.getElementById('ac-list').style.display='none';
+  const rs=document.getElementById('new-role');
+  for(const o of rs.options)if(o.value===role){o.selected=true;break;}
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.acw'))document.getElementById('ac-list').style.display='none';});
+
+// EmpDB
+function openEmpDB(){renderDB();openModal('empdb-modal');}
+function renderDB(){
+  const el=document.getElementById('empdb-list');
+  if(!empDB.length){el.innerHTML='<div style="padding:11px;text-align:center;color:#bbb;font-size:12px">Sin empleados.</div>';return;}
+  el.innerHTML=empDB.map((e,i)=>`<div class="er"><span class="${rCls(e.role)} ar">${e.role}</span><span class="en">${e.name}</span><button class="ed" onclick="delDB(${i})">×</button></div>`).join('');
+}
+function addToDB(){
+  const name=document.getElementById('db-name').value.trim().toUpperCase();
+  const role=document.getElementById('db-role').value;
+  if(!name)return;if(empDB.find(e=>e.name===name)){alert('Ya existe');return;}
+  empDB.push({name,role});document.getElementById('db-name').value='';renderDB();
+}
+function delDB(i){empDB.splice(i,1);renderDB();}
+
+// Export
+function exportCSV(){
+  if(!TABS[currentTab])return;
+  const days=getDays();const emps=employees[currentTab];
+  let csv='Nombre,Rol,Turno,'+days.map(d=>d.dn+d.num).join(',')+'\n';
+  emps.forEach(e=>{csv+=`"${e.name}","${e.role}","${e.turno}",`+days.map(d=>e.days[d.num]||'').join(',')+'\n';});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download=`horario-${currentTab}-${document.getElementById('month-picker').value}.csv`;
+  a.click();
+}
+
+// INIT
+rerender();
+</script>
+</body>
+</html>
