@@ -1,3 +1,24 @@
+const atlasIcons={
+  pst:'<path d="M3 22V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><line x1="3" y1="22" x2="15" y2="22"/><path d="M15 8h2a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2V9l-2-2"/><rect x="5" y="8" width="6" height="5" rx="1"/>',
+  tda:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  caf:'<path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/>',
+  mtto:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+  adm:'<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+  save:'<path d="M4 3h13l4 4v14H3V3zM8 3v6h8V3M7 21v-8h10v8"/>',
+  bolt:'<path d="M14 2 4 14h7l-1 8 10-12h-7z"/>',
+  tip:'<path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4"/>',
+  warn:'<path d="M12 3 2 21h20zM12 9v5m0 3v.1"/>',
+  close:'<path d="m5 5 14 14M19 5 5 19"/>',
+  undo:'<path d="M9 4 3 10l6 6M3 10h11a7 7 0 0 1 7 7v3"/>',
+  check:'<path d="m4 12 5 5L20 6"/>',
+  grip:'<path stroke-width="3" d="M8 5v.1M16 5v.1M8 12v.1M16 12v.1M8 19v.1M16 19v.1"/>',
+};
+function atlasIcon(key,size=14){
+  return `<svg aria-hidden="true" focusable="false" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;pointer-events:none">${atlasIcons[key]}</svg>`;
+}
+
 // ══════════════════════════════════════════════
 // DATA CONFIG
 // ══════════════════════════════════════════════
@@ -156,7 +177,7 @@ function saveCurrentAsPrev(areaKey){
     startDay, endDay,
     employees: employees[areaKey].map(e=>({...e,days:{...e.days}}))
   };
-  alert(`✅ Quincena actual de ${AREA_META[areaKey].label} guardada como "15na anterior".`);
+  alert(`Quincena actual de ${AREA_META[areaKey].label} guardada como "15na anterior".`);
   rerender();
 }
 
@@ -169,16 +190,16 @@ function renderAreaSubTabs(areaKey){
     <button onclick="areaSubTab['${areaKey}']='current';rerender()"
       style="padding:6px 16px;font-size:11px;font-weight:700;border:none;background:transparent;cursor:pointer;
              color:${active==='current'?color:'#888'};border-bottom:2px solid ${active==='current'?color:'transparent'}">
-      📋 Quincena Actual
+      ${atlasIcon('calendar',14)} Quincena Actual
     </button>
     ${hasPrev?`<button onclick="areaSubTab['${areaKey}']='prev';rerender()"
       style="padding:6px 16px;font-size:11px;font-weight:700;border:none;background:transparent;cursor:pointer;
              color:${active==='prev'?color:'#888'};border-bottom:2px solid ${active==='prev'?color:'transparent'}">
-      🕐 15na Anterior <span style="font-size:9px;background:${color}22;color:${color};padding:1px 6px;border-radius:8px;margin-left:3px">${prevSchedules[areaKey].month} · ${prevSchedules[areaKey].startDay}–${prevSchedules[areaKey].endDay}</span>
+      ${atlasIcon('clock',14)} 15na Anterior <span style="font-size:9px;background:${color}22;color:${color};padding:1px 6px;border-radius:8px;margin-left:3px">${prevSchedules[areaKey].month} · ${prevSchedules[areaKey].startDay}–${prevSchedules[areaKey].endDay}</span>
     </button>`:''}
     <div style="flex:1"></div>
     <button class="btn btn-outline btn-sm" style="margin:4px 10px;font-size:10px" onclick="saveCurrentAsPrev('${areaKey}')" title="Guardar quincena actual como 15na anterior">
-      💾 Guardar como 15na ant.
+      ${atlasIcon('save',13)} Guardar como 15na ant.
     </button>
   </div>`;
 }
@@ -194,8 +215,8 @@ function sortTurno(emps){
 function roleCellHTML(emp,ei,qid,area,isFut){
   const badge=`<span class="${rCls(emp.role)}">${emp.role}</span>`;
   const xBtn=isFut
-    ?`<button class="del-role-btn" onclick="futRemoveEmp('${qid}','${area}',${ei})" title="Quitar">✕</button>`
-    :`<button class="del-role-btn" onclick="deleteEmp(${ei})" title="Quitar">✕</button>`;
+    ?`<button class="del-role-btn" onclick="futRemoveEmp('${qid}','${area}',${ei})" title="Quitar" aria-label="Quitar">${atlasIcon('close',11)}</button>`
+    :`<button class="del-role-btn" onclick="deleteEmp(${ei})" title="Quitar" aria-label="Quitar">${atlasIcon('close',11)}</button>`;
   return`<td class="rc" style="white-space:nowrap;padding:2px 5px">${badge}${xBtn}</td>`;
 }
 
@@ -255,9 +276,9 @@ function rerender(){
       h+=`</tr>`;
     });
     if(isHora&&!isSubPrev&&te.length){
-      h+=`<tr class="apply-row"><td class="apply-label" colspan="2" style="text-align:left;padding:3px 7px;font-size:10px;font-weight:700;color:#3949ab">⚡ Aplicar a todos:</td>
+      h+=`<tr class="apply-row"><td class="apply-label" colspan="2" style="text-align:left;padding:3px 7px;font-size:10px;font-weight:700;color:#3949ab">${atlasIcon('bolt',13)} Aplicar a todos:</td>
         <td style="padding:0;border:none;width:0"></td>
-        ${days.map(d=>`<td style="padding:2px 3px;background:#f0f4ff;border:1px solid #c5d3f5"><button class="apply-btn" onclick="applyHoraDay(${d.num},'${turno.id}')">✓${d.num}</button></td>`).join('')}</tr>`;
+        ${days.map(d=>`<td style="padding:2px 3px;background:#f0f4ff;border:1px solid #c5d3f5"><button class="apply-btn" onclick="applyHoraDay(${d.num},'${turno.id}')">${atlasIcon('check',10)}${d.num}</button></td>`).join('')}</tr>`;
     }
     if(!te.length)h+=`<tr><td colspan="${3+days.length}" style="color:#bbb;text-align:center;padding:6px;font-size:11px;font-style:italic">Sin empleados</td></tr>`;
   });
@@ -293,11 +314,11 @@ function getPrevMonthLabel(areaKey){
 let trnSelectedTab='pst'; // which schedule is being edited
 
 const ALL_SCHEDULE_TABS=[
-  {k:'pst',label:'Pista',color:'#C8102E',icon:'⛽'},
-  {k:'tda',label:'Tienda',color:'#F9A825',icon:'🏪'},
-  {k:'caf',label:'Cafetería',color:'#E65100',icon:'☕'},
-  {k:'mtto',label:'MTTO',color:'#2E7D32',icon:'🔧'},
-  {k:'adm',label:'Admin',color:'#6A1B9A',icon:'📋'},
+  {k:'pst',label:'Pista',color:'#C8102E',icon:atlasIcon('pst')},
+  {k:'tda',label:'Tienda',color:'#F9A825',icon:atlasIcon('tda')},
+  {k:'caf',label:'Cafetería',color:'#E65100',icon:atlasIcon('caf')},
+  {k:'mtto',label:'MTTO',color:'#2E7D32',icon:atlasIcon('mtto')},
+  {k:'adm',label:'Admin',color:'#6A1B9A',icon:atlasIcon('adm')},
 ];
 
 const ALL_POSSIBLE_ROLES=['JP','CAJ','AUX','NORMAL'];
@@ -328,7 +349,7 @@ function buildTrnHTML(){
     const affectedCount=employees[trnSelectedTab].filter(e=>e.turno==trn.id).length;
     return`
     <div class="trn-row" id="trow-${idx}">
-      <span class="trn-row-drag" title="Arrastrar para reordenar">⠿</span>
+      <span class="trn-row-drag" title="Arrastrar para reordenar">${atlasIcon('grip',15)}</span>
       <span class="trn-row-num" style="background:${color}22;color:${color}">${idx+1}</span>
 
       <div class="trn-field" style="min-width:130px;flex:2">
@@ -369,9 +390,9 @@ function buildTrnHTML(){
         <span style="font-size:13px;font-weight:800;color:${affectedCount>0?color:'#ccc'}">${affectedCount}</span>
       </div>
 
-      <button class="trn-del-btn" onclick="deleteTurno('${trnSelectedTab}',${idx})"
+      <button class="trn-del-btn" aria-label="Eliminar turno" onclick="deleteTurno('${trnSelectedTab}',${idx})"
         title="${affectedCount>0?`¡Tiene ${affectedCount} empleado(s)!`:'Eliminar turno'}">
-        ${affectedCount>0?'⚠':'×'}
+        ${atlasIcon(affectedCount>0?'warn':'close',16)}
       </button>
     </div>`;
   }).join('');
@@ -387,7 +408,7 @@ function buildTrnHTML(){
         ${tab.roles.map(r=>`
           <span class="trn-role-tag">
             <span class="${rCls(r)}">${r}</span>
-            <button onclick="removeRole('${trnSelectedTab}','${r}')" title="Quitar rol">×</button>
+            <button onclick="removeRole('${trnSelectedTab}','${r}')" title="Quitar rol">${atlasIcon('close',11)}</button>
           </span>`).join('')}
       </div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
@@ -409,7 +430,7 @@ function buildTrnHTML(){
         ${tab.statuses.map(s=>`
           <span class="trn-status-tag">
             <span class="${sCls(s,false)||'s-custom'}" style="font-size:9px;padding:1px 5px;border-radius:2px;display:inline-block">${s}</span>
-            <button onclick="removeStatus('${trnSelectedTab}','${s}')" title="Quitar">×</button>
+            <button onclick="removeStatus('${trnSelectedTab}','${s}')" title="Quitar">${atlasIcon('close',11)}</button>
           </span>`).join('')}
       </div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
@@ -444,8 +465,7 @@ function buildTrnHTML(){
     <!-- Turnos block for selected schedule -->
     <div class="trn-horario-block">
       <div class="trn-block-hdr">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="${tabInfo.color}" stroke-width="2.2"><circle cx="12" cy="5" r="3"/><line x1="12" y1="8" x2="12" y2="13"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><line x1="12" y1="13" x2="5" y2="16"/><line x1="12" y1="13" x2="19" y2="16"/></svg>
-        <span class="trn-block-hdr-title">${tabInfo.icon} ${tabInfo.label}</span>
+        <span class="trn-block-hdr-title"><span style="color:${tabInfo.color}">${tabInfo.icon}</span> ${tabInfo.label}</span>
         <span class="trn-block-hdr-badge" style="background:${tabInfo.color}22;color:${tabInfo.color}">
           ${tab.turnos.length} turno${tab.turnos.length!==1?'s':''}
         </span>
@@ -471,7 +491,7 @@ function buildTrnHTML(){
     ${statusesHTML}
 
     <div style="margin-top:14px;padding:10px 13px;background:#f0faf8;border:1.5px solid #b2dfdb;border-radius:8px;font-size:11px;color:#00695C;line-height:1.7">
-      <strong>💡 Tip:</strong> Para pasar de 2 a 3 turnos en Tienda, clic en <em>Tienda</em> arriba → <em>Agregar turno</em> → define nombre y horario → los empleados existentes quedan en sus turnos y podés reasignarlos desde el horario.
+      <strong>${atlasIcon('tip',14)} Tip:</strong> Para pasar de 2 a 3 turnos en Tienda, clic en <em>Tienda</em> arriba → <em>Agregar turno</em> → define nombre y horario → los empleados existentes quedan en sus turnos y podés reasignarlos desde el horario.
     </div>
   </div>`;
 }
@@ -597,8 +617,8 @@ function buildGenHTML(sugMonth,sugStart,sugEnd,sugLabel){
         <span style="flex:1;font-size:11px;font-weight:600;color:${e.include?'#222':'#bbb'};text-decoration:${e.include?'none':'line-through'}">${e.name}</span>
         <span style="font-size:10px;color:#aaa;margin-right:4px">${e.bs||'—'}</span>
         ${e.include
-          ?`<button class="gen-emp-x" onclick="genToggleEmp('${k}',${i},false)" title="Quitar del horario futuro">✕</button>`
-          :`<button class="gen-emp-add" onclick="genToggleEmp('${k}',${i},true)" title="Volver a incluir">↩</button>`}
+          ?`<button class="gen-emp-x" onclick="genToggleEmp('${k}',${i},false)" title="Quitar del horario futuro" aria-label="Quitar">${atlasIcon('close',11)}</button>`
+          :`<button class="gen-emp-add" onclick="genToggleEmp('${k}',${i},true)" title="Volver a incluir" aria-label="Volver a incluir">${atlasIcon('undo',13)}</button>`}
       </div>`).join('')||`<div style="padding:8px 12px;font-size:11px;color:#bbb;font-style:italic">Sin empleados</div>`;
 
     return`
@@ -638,7 +658,7 @@ function buildGenHTML(sugMonth,sugStart,sugEnd,sugLabel){
       </div>
     </div>
 
-    <p style="font-size:11px;font-weight:700;color:#555;margin-bottom:8px">Empleados por área — clic ✕ para quitar, buscá en DB para agregar:</p>
+    <p style="font-size:11px;font-weight:700;color:#555;margin-bottom:8px">Empleados por área — clic ${atlasIcon('close',11)} para quitar, buscá en DB para agregar:</p>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-bottom:14px">
       ${areaSections}
     </div>
@@ -666,8 +686,8 @@ function genToggleEmp(area,idx,include){
         <span style="flex:1;font-size:11px;font-weight:600;color:${e.include?'#222':'#bbb'};text-decoration:${e.include?'none':'line-through'}">${e.name}</span>
         <span style="font-size:10px;color:#aaa;margin-right:4px">${e.bs||'—'}</span>
         ${e.include
-          ?`<button class="gen-emp-x" onclick="genToggleEmp('${area}',${i},false)">✕</button>`
-          :`<button class="gen-emp-add" onclick="genToggleEmp('${area}',${i},true)">↩</button>`}
+          ?`<button class="gen-emp-x" onclick="genToggleEmp('${area}',${i},false)" aria-label="Quitar">${atlasIcon('close',11)}</button>`
+          :`<button class="gen-emp-add" onclick="genToggleEmp('${area}',${i},true)" aria-label="Volver a incluir">${atlasIcon('undo',13)}</button>`}
       </div>`).join('')||`<div style="padding:8px 12px;font-size:11px;color:#bbb;font-style:italic">Sin empleados</div>`;
     // Update badge
     const incl=list.filter(e=>e.include).length;
@@ -742,11 +762,11 @@ function updateGenPreview(){}
 // HORARIOS FUTUROS
 // ══════════════════════════════════════════════
 const AREA_META={
-  pst:{label:'Pista',color:'#C8102E',icon:'⛽'},
-  tda:{label:'Tienda',color:'#F9A825',icon:'🏪'},
-  caf:{label:'Cafetería',color:'#E65100',icon:'☕'},
-  mtto:{label:'MTTO',color:'#2E7D32',icon:'🔧'},
-  adm:{label:'Admin',color:'#6A1B9A',icon:'📋'},
+  pst:{label:'Pista',color:'#C8102E',icon:atlasIcon('pst')},
+  tda:{label:'Tienda',color:'#F9A825',icon:atlasIcon('tda')},
+  caf:{label:'Cafetería',color:'#E65100',icon:atlasIcon('caf')},
+  mtto:{label:'MTTO',color:'#2E7D32',icon:atlasIcon('mtto')},
+  adm:{label:'Admin',color:'#6A1B9A',icon:atlasIcon('adm')},
 };
 
 function renderFutLayerTabs(){
@@ -757,7 +777,7 @@ function renderFutLayerTabs(){
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
       ${q.label}
       <span class="fut-badge">${q.month} · ${q.startDay}–${q.endDay}</span>
-      <button class="fut-close" onclick="event.stopPropagation();deleteFutQ('${q.id}')" title="Eliminar quincena">×</button>
+      <button class="fut-close" onclick="event.stopPropagation();deleteFutQ('${q.id}')" title="Eliminar quincena">${atlasIcon('close',11)}</button>
     </div>`).join('');
 }
 
@@ -936,7 +956,7 @@ function activateAsCurrent(qid){
   futureSchedules=futureSchedules.filter(x=>x.id!==qid);
   if(futActiveQid===qid)futActiveQid=futureSchedules[0]?.id||null;
   updateFutureBadge();
-  alert(`✅ "${q.label}" activado como horario actual.`);
+  alert(`"${q.label}" activado como horario actual.`);
   switchTab('pst',document.getElementById('nav-pst'));
 }
 function futAddEmp(qid,area){

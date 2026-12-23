@@ -240,13 +240,13 @@
     <input type="time" id="hp-t" style="width:83px">
   </div>
   <div style="display:flex;gap:6px;justify-content:flex-end">
-    <button class="btn btn-outline btn-sm" onclick="closeHoraPop()">✕</button>
+    <button class="btn btn-outline btn-sm" aria-label="Cerrar" onclick="closeHoraPop()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
     <button class="btn btn-sm" style="background:#2E7D32;color:#fff" onclick="applyHoraPop()">Aplicar</button>
   </div>
   <div class="hp-presets" id="hp-presets"></div>
 </div>
 
-<script src="js/atlas.js"></script>
+<script src="js/atlas.js?v=svg1"></script>
 <dialog id="tools-panel" aria-labelledby="tools-title">
   <h2 id="tools-title"></h2>
   <div id="tools-body"></div>
