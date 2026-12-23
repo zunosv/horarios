@@ -1,22 +1,23 @@
-# NOCTIS · Texaco Aeropuerto
+# Atlas · Texaco Aeropuerto
 
-Planificador quincenal para Pista, Tienda, Cafetería, Mantenimiento y Administración.
+Abrí [index.html](index.html) desde un servidor web con las carpetas css y js del proyecto. Para uso local, ejecutá `python -m http.server 8000 --bind 127.0.0.1` desde la raíz y visitá [Atlas local](http://127.0.0.1:8000/). Usá siempre la misma dirección, navegador y perfil para acceder a tus datos.
 
-Descarga el ZIP del proyecto, extrae toda la carpeta y abre `index.html` en un navegador moderno. Funciona sin instalar dependencias. Para un origen de almacenamiento estable puedes ejecutar `python -m http.server 8000 --bind 127.0.0.1` y abrir http://127.0.0.1:8000.
+## Preparar la quincena
 
-## Preparar el horario
+1. En **Empleados**, agregá nombres y cargos o importá una lista desde el HTML original o un respaldo de empleados de Atlas. Las fichas se identifican por nombre al importar. Revisá los homónimos. Desactivar una ficha conserva los horarios anteriores.
+2. Elegí Pista, Tienda, Cafetería, MTTO o Admin. Verificá estación, mes y días y pulsá **Actualizar**. Cambiar las fechas modifica el período de la tabla actual. Para preparar otro horario sin reemplazar el actual, usá el generador de quincenas futuras.
+3. Pulsá **Agregar empleado**. Escribí al menos dos letras para buscar en el directorio. Elegí el turno y la asignación inicial. En **Gestión de Turnos** podés ajustar los turnos y cargos por área.
+4. Tocá una casilla para editarla. Para **Intercambiar turnos**, elegí un día y dos personas del área. Revisá la vista previa y confirmá. Las casillas vacías y las vacaciones quedan excluidas.
+5. En **Historial**, al pie del menú lateral, consultá hasta 100 ediciones de turnos con fecha, hora y valores anteriores y nuevos. Podés deshacer la última edición si las filas, el período y las casillas siguen coincidiendo. El intercambio se revierte completo. Los cambios en el directorio no se deshacen desde aquí.
+6. Usá **Revisar conflictos** antes de compartir. Atlas señala turnos regulares sin personal, turnos de Pista sin JP y posibles asignaciones dobles por nombre el mismo día, aunque los horarios no se solapen. En la quincena anterior solo revisa el área visible.
+7. **Imprimir / PDF** prepara el área abierta en horizontal. Si hay alertas, podés volver a la tabla o continuar. Elegí una impresora o guardar como PDF en el diálogo del sistema si está disponible.
 
-1. Selecciona **Empezar con mi equipo** para retirar los ejemplos. Elige el mes y la quincena en Calendario.
-2. Agrega personas por área. Como alternativa, en **Archivos** puedes importar la lista de Pista del archivo original `horario-texaco-6.html`. Se leen nombres, cargos y turnos base. Los códigos especiales sin turno se inicializan con D. Revisa el turno y el descanso de cada persona antes de generar. La importación deja los días vacíos y sustituye el plan completo si todavía estás en modo de ejemplo.
-3. Selecciona un código y toca las casillas. Para rellenar una fila, toca el nombre, define su descanso y marca la opción de rehacer la fila. Puedes crear códigos con entrada y salida propias.
-4. Para planificar otra quincena, abre el destino y pulsa **Generar horario**. Elige el origen, una o todas las áreas y la asignación. La rotación avanza un turno por generación en Pista. Revisa las ausencias y la cobertura diaria antes de compartir.
-5. **Imprimir** usa el área y filtro visibles. **Archivos → Exportar quincena** incluye todas las áreas en CSV. La cobertura cuenta personas asignadas por día, sin comprobar los mínimos de cada turno.
+## Datos y versiones anteriores
 
-Los datos se guardan en el navegador y dispositivo actuales. Descarga un respaldo JSON antes de mover la carpeta, cambiar de navegador o borrar los datos del sitio. Restaurar un respaldo sustituye todas las quincenas. Guarda los respaldos y CSV en privado.
+Atlas guarda fichas, horarios e historial en IndexedDB en el navegador. No hay sincronización entre dispositivos. **Respaldar lista** exporta solo empleados. Guardá los respaldos fuera del repositorio público. Borrar los datos del sitio puede eliminar el trabajo local.
 
-## Código
+Al iniciar por primera vez, Atlas intenta recuperar nombres y cargos de las quincenas locales de NOCTIS que no sean de ejemplo. Para consultar los horarios anteriores, abrí [noctis.html](noctis.html) en el mismo origen y perfil. Los archivos HTML originales se conservan.
 
-- `index.html` contiene la interfaz.
-- `css/horarios.css` define las vistas de escritorio, móvil e impresión.
-- `js/plan.js` contiene fechas, plantillas y validación.
-- `js/app.js` gestiona edición, historial, almacenamiento e intercambio de archivos.
+**Horas extras** está vacío hasta definir las reglas de cálculo.
+
+Consultá el [registro de cambios y pruebas](CHANGELOG.md).
