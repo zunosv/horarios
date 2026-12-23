@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Torneo Relámpago · Sorteo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080e1b;color:#f5f7ff;font:15px system-ui;--lime:#c0ff47;--line:#29364c}main{max-width:1120px;margin:auto;padding:24px}header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding-bottom:20px;border-bottom:1px solid var(--line)}strong{font-size:18px;font-style:italic;letter-spacing:-.6px}i{color:var(--lime)}button,textarea{color:inherit;background:#182337;border:1px solid #33425c;border-radius:11px;font:600 14px system-ui;padding:12px 16px;cursor:pointer}button:hover:enabled{border-color:var(--lime)}button:disabled{cursor:default;color:#94a5bf}nav{justify-content:start;margin:22px 0}nav button,footer button{background:none;border-color:transparent;color:#9caec9}button.active{background:#24302f;color:var(--lime)}section{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}article,aside,dialog{border:1px solid var(--line);border-radius:22px;background:#101929;padding:22px;min-width:0}article{text-align:center;background:radial-gradient(ellipse at 50% 40%,#164c82,transparent 65%),repeating-linear-gradient(115deg,#102345 0 2px,#101e39 2px 30px);position:relative}small,label{color:#aebfd7;letter-spacing:1.6px;font-size:11px;font-weight:750;text-transform:uppercase}article small{color:var(--lime)}h1{font-size:clamp(26px,4vw,44px);letter-spacing:-1.6px;margin:5px 0;font-style:italic}h2{margin:0;font-size:21px}#orb{margin:20px auto 8px;width:min(265px,79%);aspect-ratio:1;border-radius:50%;border:3px solid #b2deff;background:radial-gradient(circle at 32% 15%,#ffffff65,transparent 23%),linear-gradient(#338cef30,#00153788);box-shadow:inset 0 -12px 25px #62bbffaa,0 0 0 7px #84c8ff29,0 18px 40px #0006;position:relative;overflow:hidden}#orb b{position:absolute;width:15%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#0b1b35;background:radial-gradient(circle at 32% 22%,white 12%,#d8ebff 43%,#54779e 86%);box-shadow:0 3px 6px #0006;font-size:clamp(11px,3vw,16px)}#orb b:nth-child(4n+1){background:radial-gradient(circle at 32% 22%,#fbffdf,#bdff39 45%,#458329 88%)}.spin b{animation:mix .48s ease-in-out infinite alternate}@keyframes mix{to{transform:translate(var(--x),var(--y)) rotate(310deg)}}.base{width:48%;margin:-18px auto 20px;height:24px;background:linear-gradient(90deg,#526582,#cfdef0,#526582);clip-path:polygon(12% 0,88% 0,100% 100%,0 100%);border-bottom:6px solid #334960}#name{font-size:26px;font-weight:800;overflow-wrap:anywhere;margin:4px 0 16px}.primary{color:#102000;background:var(--lime);border:none;font-weight:800}.row button{flex:1}aside .row{margin-bottom:15px}#list{max-height:493px;overflow:auto;scrollbar-width:thin}label{display:block;margin:14px 0 6px}summary{cursor:pointer}.pair{background:#172336;padding:8px;border-radius:12px;border:1px solid var(--line);margin-bottom:8px}.pair button{display:block;width:100%;text-align:left;border:none;background:none;padding:8px;overflow-wrap:anywhere}.pair button+button{border-top:1px solid var(--line);border-radius:0}.pair button:enabled:hover,.pair .win{color:var(--lime)}.pair button.known{color:white}footer,p{color:#9fb0ca;font-size:13px}footer{margin:14px 0}dialog{color:white;width:min(440px,94vw)}dialog::backdrop{background:#030814ce}textarea{width:100%;height:52vh;cursor:text;line-height:1.65;font-size:16px}#rounds{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}#rounds>div{min-width:0}#champ{color:var(--lime);overflow-wrap:anywhere}[hidden]{display:none!important}
+@media(max-width:730px){main{padding:14px}section{grid-template-columns:1fr}article,aside{padding:16px}button{padding:11px 10px}strong{font-size:15px}nav{margin:12px 0}#orb{width:205px}#list{max-height:none}footer{flex-wrap:wrap}}
+</style>
+<main>
+<header><strong><i>ϟ</i> TORNEO RELÁMPAGO</strong><button id="edit">Equipos · 25</button></header>
+<nav><button id="draw" class="active">Sorteo</button><button id="tree">Eliminatorias</button></nav>
+<section id="stage"><article>
+<small>Fútbol · Eliminación directa</small><h1>Sorteo de equipos</h1>
+<div id="orb" aria-hidden="true"></div><div class="base"></div>
+<div aria-live="polite"><small id="slot"></small><div id="name"></div></div>
+<div class="row"><button class="primary" id="next">Sacar equipo</button><button id="auto">Automático</button></div>
+</article><aside><div class="row"><h2>Enfrentamientos</h2><small id="count"></small></div><div id="list"></div></aside></section>
+<div hidden id="bracket"><h2 id="champ"></h2><p id="help"></p><div id="rounds"></div></div>
+<footer><span id="save">Guardado en este navegador</span><button id="reset">Reiniciar sorteo</button></footer>
+<dialog id="modal"><h2>Equipos participantes</h2><p id="hint">Pegá o editá los 25 nombres, uno por línea.</p><textarea id="names" aria-label="Equipos"></textarea><p id="error" role="alert"></p><div class="row"><button onclick="$('modal').close()">Cerrar</button><button class="primary" id="apply">Guardar lista</button></div></dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id),key='rifa25.v1',pad=n=>String(n).padStart(2,'0')
+let s={teams:Array.from({length:25},(_,i)=>'Equipo '+pad(i+1)),out:[],wins:{}},busy=false,auto=false,timer
+try{s=JSON.parse(localStorage.getItem(key))||s}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{$('save').textContent='Sin almacenamiento local'}}
+function add(parent,tag,value,cls=''){let el=document.createElement(tag);el.textContent=value;el.className=cls;parent.append(el);return el}
+function balls(){
+ let orb=$('orb');orb.replaceChildren()
+ let left=s.teams.map((_,i)=>i).filter(i=>!s.out.includes(i))
+ let k=0
+ ;[3,5,6,6,5].forEach((n,row)=>{
+ for(let j=0;j<n&&k<left.length;j++){
+ let x=42.5+(j-(n-1)/2)*15.3,y=7+row*15.2
+ let b=add(orb,'b',pad(left[left.length-1-k++]+1))
+ b.style.cssText='left:'+x+'%;bottom:'+y+'%;--x:'+(42-x)*1.6+'%;--y:'+(y-46)*9+'%;animation-delay:-'+k*.073+'s'
+ }})
+}
+function render(){
+ let a=s.out,n=a.length,last=a[n-1],list=$('list')
+ $('count').textContent=n+' / 25'
+ $('slot').textContent=!n?'25 equipos · 9 partidos · 7 pases directos':(n>18?'Pase directo a octavos':'Partido '+pad(Math.ceil(n/2)))+' · Bola '+pad(last+1)
+ $('name').textContent=n?s.teams[last]:'Bombo listo'
+ $('next').textContent=n===25?'Ver eliminatorias':'Sacar equipo'
+ $('auto').disabled=n===25
+ list.replaceChildren();balls()
+ for(let i=0;i<9;i++){
+ let label=add(list,'label','Partido '+pad(i+1))
+ if(n&&Math.ceil(n/2)===i+1)label.id='latest'
+ let pair=add(list,'div','','pair')
+ for(let id of [a[i*2],a[i*2+1]])add(pair,'button',s.teams[id]||'Por sortear',id!=null?'known':'').disabled=true
+ }
+ add(list,'label','Pases directos a octavos').id='passes'
+ for(let i=18;i<25;i++)add(list,'div',s.teams[a[i]]||'Por sortear','pair')
+ if(n)list.scrollTop=n>18?list.scrollHeight:Math.max(0,$('latest').getBoundingClientRect().top-list.getBoundingClientRect().top+list.scrollTop-10)
+ bracket()
+}
+function bracket(){
+ let root=$('rounds'),a=s.out,w=s.wins
+ root.replaceChildren()
+ $('champ').textContent=w[23]!=null?'Campeón · '+s.teams[w[23]]:'Camino a la final'
+ $('help').textContent=a.length<25?'Completá el sorteo para elegir ganadores.':'Tocá al ganador de cada partido para que avance.'
+ let offset=0,players=a.slice(0,18)
+ for(let [r,title] of ['Preliminar','Octavos','Cuartos','Semifinal','Final'].entries()){
+ let col=add(root,'div','');add(col,'h2',title)
+ let next=[]
+ for(let j=0;j<[9,8,4,2,1][r];j++){
+ let m=offset++,p=players.slice(j*2,j*2+2)
+ if(!p.includes(w[m])||p.some(v=>v==null))delete w[m]
+ add(col,'label','Partido '+pad(m+1))
+ let box=add(col,'div','','pair')
+ for(let i=0;i<2;i++){
+ let id=p[i],win=id!=null&&w[m]===id
+ let btn=add(box,'button',win?'✓ '+s.teams[id]:s.teams[id]||'Por definir',win?'win':id!=null?'known':'')
+ btn.disabled=a.length!==25||p.some(v=>v==null)
+ btn.onclick=()=>{if(win)return;if(w[m]!=null&&!confirm('¿Cambiar ganador y borrar los resultados que dependan de él?'))return;w[m]=id;bracket();save()}
+ }
+ next.push(w[m]);if(!r&&j<7)next.push(a[18+j])
+ }
+ players=next
+ }
+}
+function stop(){auto=false;clearTimeout(timer);$('auto').textContent='Automático'}
+function extract(){
+ if(busy||s.out.length===25)return
+ busy=true;$('next').disabled=$('edit').disabled=$('reset').disabled=true
+ $('orb').classList.add('spin');$('name').textContent='Sorteando…'
+ setTimeout(()=>{
+ let pool=s.teams.map((_,i)=>i).filter(i=>!s.out.includes(i)),n=pool.length,u=new Uint32Array(1)
+ do{crypto.getRandomValues(u)}while(u[0]>=4294967296-4294967296%n)
+ s.out.push(pool[u[0]%n]);save();$('orb').classList.remove('spin')
+ busy=false;$('next').disabled=$('edit').disabled=$('reset').disabled=false
+ render()
+ if(auto&&n>1)timer=setTimeout(extract,1500);else stop()
+ },matchMedia('(prefers-reduced-motion: reduce)').matches?40:1100)
+}
+function view(tree){stop();$('stage').hidden=tree;$('bracket').hidden=!tree;$('tree').className=tree?'active':'';$('draw').className=tree?'':'active'}
+$('tree').onclick=()=>view(true);$('draw').onclick=()=>view(false)
+$('next').onclick=()=>{stop();s.out.length===25?view(true):extract()}
+$('auto').onclick=()=>{if(auto)return stop();auto=true;$('auto').textContent='Pausar';extract()}
+$('reset').onclick=()=>{stop();if(confirm('¿Borrar el sorteo y todos los resultados? Se conservarán los nombres.')){s.out=[];s.wins={};save();view(false);render()}}
+$('edit').onclick=()=>{stop();$('names').value=s.teams.join('\n');$('error').textContent='';$('names').readOnly=$('apply').hidden=!!s.out.length;$('hint').textContent=s.out.length?'Para cambiar la lista, reiniciá el sorteo.':'Pegá o editá 25 nombres, uno por línea.';$('modal').showModal()}
+$('apply').onclick=()=>{
+ let teams=$('names').value.trim().split('\n').map(t=>t.trim().replace(/\s+/g,' ')).filter(Boolean)
+ if(teams.length!==25||new Set(teams.map(t=>t.normalize().toLowerCase())).size!==25)return $('error').textContent='Ingresá 25 nombres distintos. Hay '+teams.length+' líneas con texto.'
+ s.teams=teams;save();render();$('modal').close()
+}
+render()
+</script></html>
