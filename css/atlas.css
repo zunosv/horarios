@@ -288,3 +288,13 @@ td.xc{min-width:24px!important;width:24px;padding:2px!important;}
  #paper .sched-sub{font-size:10pt}
  #paper .rc span{padding:0;color:#111;background:white;border:0}
 }
+#tools-panel{margin:auto;width:min(94vw,530px);border:0;border-radius:12px;padding:18px;color:var(--dark);box-shadow:0 16px 55px #0003}
+#tools-panel::backdrop{background:#10112a88}
+#tools-panel h2{font-size:16px}
+#tools-body{max-height:60vh;overflow:auto;margin:12px 0;font-size:13px;line-height:1.5}
+#tools-body p{padding:9px 0;white-space:pre-line;border-bottom:1px solid #e6e8ef;overflow-wrap:anywhere}
+#tools-body label{display:grid;gap:5px;margin:10px 0;font-weight:600}
+#tools-body select{font:inherit;width:100%;padding:9px;border:1px solid #ccd2e0;border-radius:6px;background:white;color:inherit}
+#tools-panel footer{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+#tools-panel [hidden]{display:none}
+#tools-panel button:disabled{opacity:.5;cursor:default}

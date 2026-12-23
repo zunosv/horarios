@@ -263,7 +263,8 @@ function rerender(){
   });
 
   h+=`</tbody></table></div>`;
-  if(!isSubPrev)h+=`<div style="margin-top:9px"><button class="btn btn-dark btn-sm" onclick="openAddModal()">+ Agregar empleado</button></div>`;
+  if(isSubPrev)h+='<button class="btn btn-outline btn-sm" onclick="reviewShifts(false)">Revisar conflictos</button>';
+  if(!isSubPrev)h+=`<div style="margin-top:9px"><button class="btn btn-dark btn-sm" onclick="openAddModal()">+ Agregar empleado</button> ${shiftButtons()}</div>`;
   h+=`</div>`;
   document.getElementById('content').innerHTML=h;
   document.getElementById('ctx-tda').style.display=currentTab==='tda'?'block':'none';
@@ -878,7 +879,7 @@ function renderFutSchedule(q, areaKey){
 
   h+=`</tbody></table></div>
   <div style="margin-top:9px;display:flex;gap:8px;flex-wrap:wrap">
-    <button class="btn btn-dark btn-sm" onclick="futAddEmp('${q.id}','${areaKey}')">+ Agregar empleado</button>
+    <button class="btn btn-dark btn-sm" onclick="futAddEmp('${q.id}','${areaKey}')">+ Agregar empleado</button> ${shiftButtons()}
   </div>`;
   document.getElementById('content').innerHTML=h;
 }
@@ -968,7 +969,8 @@ function openCtx(e,ei,day){
   m.style.left=x+'px';m.style.top=y+'px';
 }
 function closeCtx(){document.getElementById('ctx-menu').style.display='none';ctxTarget=null;futCtxTarget=null;}
-function setS(s){
+function setS(...args){return trackShifts(()=>edit_setS(...args))}
+function edit_setS(s){
   if(futCtxTarget&&!futCtxTarget.isHora){
     const q=futureSchedules.find(q=>q.id===futCtxTarget.qid);
     if(q)q.areas[futCtxTarget.area][futCtxTarget.ei].days[futCtxTarget.day]=s;
@@ -977,7 +979,8 @@ function setS(s){
   if(!ctxTarget)return;
   employees[currentTab][ctxTarget.ei].days[ctxTarget.day]=s;closeCtx();rerender();
 }
-function clearCell(){
+function clearCell(...args){return trackShifts(()=>edit_clearCell(...args))}
+function edit_clearCell(){
   if(futCtxTarget&&!futCtxTarget.isHora){
     const q=futureSchedules.find(q=>q.id===futCtxTarget.qid);
     if(q)q.areas[futCtxTarget.area][futCtxTarget.ei].days[futCtxTarget.day]='';
@@ -987,7 +990,7 @@ function clearCell(){
   employees[currentTab][ctxTarget.ei].days[ctxTarget.day]='';closeCtx();rerender();
 }
 document.addEventListener('click',e=>{
-  if(!document.getElementById('ctx-menu').contains(e.target))closeCtx();
+  if(!document.getElementById('ctx-menu').contains(e.target)&&!futCtxTarget?.isHora)closeCtx();
   if(!document.getElementById('hora-pop').contains(e.target)&&!e.target.closest('td.hm'))closeHoraPop();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCtx();closeHoraPop();['add-modal','empdb-modal'].forEach(closeModal);}});
@@ -1016,7 +1019,8 @@ function openHoraPop(e,ei,day){
   pop.style.left=x+'px';pop.style.top=y+'px';
 }
 function setPreset(f,t){document.getElementById('hp-f').value=f;document.getElementById('hp-t').value=t;}
-function applyHoraPop(){
+function applyHoraPop(...args){return trackShifts(()=>edit_applyHoraPop(...args))}
+function edit_applyHoraPop(){
   const f=document.getElementById('hp-f').value;
   const t=document.getElementById('hp-t').value;
   if(!f||!t)return;
@@ -1034,14 +1038,16 @@ function closeHoraPop(){document.getElementById('hora-pop').style.display='none'
 
 function getQkHora(){
   return{f:document.getElementById('h-from').value,t:document.getElementById('h-to').value};}
-function applyHoraAll(){
+function applyHoraAll(...args){return trackShifts(()=>edit_applyHoraAll(...args))}
+function edit_applyHoraAll(){
   const{f,t}=getQkHora();if(!f||!t){alert('Define el horario');return;}
   const val=f+'-'+t;
   employees[currentTab].forEach(emp=>{
     getDays().forEach(d=>{const s=emp.days[d.num]||'';if(s!=='LIBRE'&&!s.startsWith('VACA'))emp.days[d.num]=val;});
   });rerender();
 }
-function applyHoraDay(dn,tid){
+function applyHoraDay(...args){return trackShifts(()=>edit_applyHoraDay(...args))}
+function edit_applyHoraDay(dn,tid){
   const{f,t}=getQkHora();if(!f||!t){alert('Define el horario en la barra primero');return;}
   const val=f+'-'+t;
   employees[currentTab].filter(e=>e.turno==tid).forEach(emp=>{
@@ -1178,5 +1184,5 @@ window.addEventListener('beforeprint',preparePaper);
 window.addEventListener('afterprint',()=>document.getElementById('paper')?.remove());
 function printSchedule(){
   if(!preparePaper())return alert('Abre primero el horario de un área.');
-  window.print();
+  if(!reviewShifts(true))window.print();
 }

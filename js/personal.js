@@ -109,7 +109,7 @@ byId('import').onchange=async event=>{
 };
 const fields=['station','month-picker','d-start','d-end'];
 function snapshot(){
-  return JSON.stringify({employees:empDB,areas:employees,prevSchedules,futureSchedules,TABS,
+  return JSON.stringify({shiftLog,employees:empDB,areas:employees,prevSchedules,futureSchedules,TABS,
     controls:fields.map(id=>byId(id).value)});
 }
 function warning(){
@@ -128,7 +128,7 @@ async function init(){
   try{
     const state=await connect();
     if(state){
-      empDB=state.employees;Object.assign(employees,state.areas);Object.assign(TABS,state.TABS);
+      shiftLog=state.shiftLog||[];empDB=state.employees;Object.assign(employees,state.areas);Object.assign(TABS,state.TABS);
       Object.assign(prevSchedules,state.prevSchedules);futureSchedules=state.futureSchedules;
       fields.forEach((id,i)=>byId(id).value=state.controls[i]);
       futActiveQid=futureSchedules[0]?.id||null;

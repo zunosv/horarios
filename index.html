@@ -77,6 +77,11 @@
 
   <div class="sb-spacer"></div>
   <div class="sb-bottom">
+    <button class="sb-item" title="Historial" onclick="openHistory()">
+      <div class="acc" style="background:#555"></div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4v6h6M4 9a9 9 0 1 1 0 7M12 7v6l4 2"/></svg>
+      <span class="lbl">Historial</span>
+    </button>
     <button class="sb-item" onclick="printSchedule()">
       <div class="acc" style="background:#555"></div>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
@@ -242,6 +247,13 @@
 </div>
 
 <script src="js/atlas.js"></script>
+<dialog id="tools-panel" aria-labelledby="tools-title">
+  <h2 id="tools-title"></h2>
+  <div id="tools-body"></div>
+  <footer><button class="btn btn-outline" onclick="this.closest('dialog').close()">Cerrar</button>
+    <button class="btn btn-dark" id="tools-action"></button></footer>
+</dialog>
+<script src="js/cambios.js"></script>
 <script src="js/personal.js"></script>
 </body>
 </html>
