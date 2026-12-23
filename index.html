@@ -1,52 +1,247 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NOCTIS · Horarios</title>
-  <link rel="stylesheet" href="css/horarios.css">
-  <script defer src="js/plan.js"></script>
-  <script defer src="js/app.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATLAS — Texaco Aeropuerto</title>
+<link rel="stylesheet" href="css/atlas.css">
 </head>
-<body>
-<header>
-  <strong><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#50e2bd"/><path d="M9 23V9l14 14V9" fill="none" stroke="#102638" stroke-width="4" stroke-linejoin="round"/></svg>NOCTIS</strong>
-  <span>Texaco Aeropuerto</span>
-  <small id="saved" role="status"></small>
-  <button id="files">Archivos ↓</button>
-  <button id="print">Imprimir</button>
-</header>
-<main>
-  <section class="heading">
-    <div><small>PLANIFICACIÓN QUINCENAL</small><h1 id="title"></h1></div>
-    <div class="actions">
-      <button id="prev" aria-label="Quincena anterior">‹</button>
-      <button id="today">Hoy</button>
-      <button id="next" aria-label="Quincena siguiente">›</button>
-      <button id="jump">Calendario</button>
-      <button class="primary" id="generate">Generar horario</button>
+<body inert>
+<div id="notice" role="alert" hidden></div>
+
+<!-- ══════ SIDEBAR ══════ -->
+<nav id="sidebar">
+  <div class="sb-logo">
+    <svg width="28" height="28" viewBox="0 0 28 28" style="flex-shrink:0"><rect width="28" height="28" rx="6" fill="#0a0b1a"/><path d="M20 8a8 8 0 1 1-11.5 9.2A5.5 5.5 0 0 0 17 9.5 8 8 0 0 1 20 8z" fill="#C8102E"/><circle cx="19" cy="9" r="1.2" fill="#fff" opacity=".7"/></svg>
+    <span class="sb-logo-text" style="letter-spacing:2px;font-size:13px">ATLAS<span style="color:#C8102E;font-size:9px;letter-spacing:1px;display:block;margin-top:-3px;font-weight:400">TEXACO SV</span></span>
+    <button aria-label="Menú" class="sb-toggle" onclick="toggleSB()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="sb-section">Horario Actual</div>
+  <button class="sb-item t-pst active" id="nav-pst" onclick="switchTab('pst',this)">
+    <div class="acc" style="background:#C8102E"></div>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 22V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><line x1="3" y1="22" x2="15" y2="22"/><path d="M15 8h2a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2V9l-2-2"/><rect x="5" y="8" width="6" height="5" rx="1"/></svg>
+    <span class="lbl">Pista</span>
+  </button>
+  <button class="sb-item t-tda" id="nav-tda" onclick="switchTab('tda',this)">
+    <div class="acc" style="background:#F9A825"></div>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span class="lbl">Tienda</span>
+  </button>
+  <button class="sb-item t-caf" id="nav-caf" onclick="switchTab('caf',this)">
+    <div class="acc" style="background:#FF6F00"></div>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+    <span class="lbl">Cafetería</span>
+  </button>
+  <button class="sb-item t-mtto" id="nav-mtto" onclick="switchTab('mtto',this)">
+    <div class="acc" style="background:#2E7D32"></div>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+    <span class="lbl">MTTO</span>
+  </button>
+  <button class="sb-item t-adm" id="nav-adm" onclick="switchTab('adm',this)">
+    <div class="acc" style="background:#6A1B9A"></div>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+    <span class="lbl">Admin</span>
+  </button>
+
+  <div class="sb-section" style="margin-top:4px">
+    <span>Horarios Futuros</span>
+    <span id="future-count-badge" style="display:none;background:#0d47a1;color:#fff;font-size:8px;padding:1px 5px;border-radius:8px;margin-left:4px;font-weight:700">0</span>
+  </div>
+  <button class="sb-item t-fut" id="nav-fut" onclick="switchTab('fut',this)">
+    <div class="acc" style="background:#0d47a1"></div>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><polyline points="9 16 11 18 15 14"/></svg>
+    <span class="lbl">Ver Horarios Futuros</span>
+  </button>
+
+  <div class="sb-section" style="margin-top:4px">Gestión</div>
+  <!-- hidden anchor used by "Nueva quincena" button -->
+  <button id="nav-gen-fake" style="display:none" onclick="switchTab('gen',this)"></button>
+  <button class="sb-item t-gen" id="nav-gen" onclick="switchTab('gen',this)">
+    <div class="acc" style="background:#0d47a1"></div>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="14" x2="8" y2="14"/><line x1="12" y1="14" x2="12" y2="14"/></svg>
+    <span class="lbl">Generar Hor. Sig.</span>
+  </button>
+  <button class="sb-item t-trn" id="nav-trn" onclick="switchTab('trn',this)">
+    <div class="acc" style="background:#00838F"></div>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="5" r="3"/><line x1="12" y1="8" x2="12" y2="13"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><line x1="12" y1="13" x2="5" y2="16"/><line x1="12" y1="13" x2="19" y2="16"/></svg>
+    <span class="lbl">Gestión de Turnos</span>
+  </button>
+  <button class="sb-item" id="nav-empdb" onclick="openEmpDB()">
+    <div class="acc" style="background:#555"></div>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <span class="lbl">Empleados</span>
+  </button>
+
+  <div class="sb-spacer"></div>
+  <div class="sb-bottom">
+    <button class="sb-item" onclick="printSchedule()">
+      <div class="acc" style="background:#555"></div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      <span class="lbl">Imprimir / PDF</span>
+    </button>
+    <button class="sb-item" onclick="exportCSV()">
+      <div class="acc" style="background:#555"></div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span class="lbl">Exportar CSV</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ══════ MAIN ══════ -->
+<div id="main">
+  <div class="topbar">
+    <div class="tb-title" id="tb-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.2"><path d="M3 22V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><line x1="3" y1="22" x2="15" y2="22"/></svg>
+      <span id="tb-lbl">Pista</span>
     </div>
-  </section>
-  <aside id="demo">Personal de ejemplo <button id="reset">Empezar con mi equipo →</button></aside>
-  <nav id="areas" aria-label="Áreas"></nav>
-  <article>
-    <section class="toolbar">
-      <h2 id="team"></h2>
-      <input type="search" id="search" placeholder="Buscar persona o cargo" aria-label="Buscar persona o cargo">
-      <button id="undo" title="Deshacer">↶ Deshacer</button>
-      <button id="redo" aria-label="Rehacer">↷</button>
-      <button id="add">＋ Persona</button>
-    </section>
-    <div id="palette"></div>
-    <div class="scroll"><table id="grid"></table></div>
-    <footer id="summary"></footer>
-  </article>
-  <p class="hint">Selecciona un turno y toca las casillas para asignarlo. Toca un nombre para editarlo o completar su fila.</p>
-</main>
-<dialog><form id="form">
-  <section><h2 id="heading"></h2><button type="button" id="close" aria-label="Cerrar">×</button></section>
-  <div id="fields"></div>
-  <button class="primary" id="submit">Guardar</button>
-</form></dialog>
+    <div class="tb-sep" id="tb-sep1"></div>
+    <div id="tb-main-controls" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <label class="fl">Estación:</label>
+      <input type="text" id="station" value="TEXACO AEROPUERTO" style="min-width:165px">
+      <div class="tb-sep"></div>
+      <label class="fl">Mes:</label>
+      <input type="month" id="month-picker" value="2026-07">
+      <label class="fl">Días:</label>
+      <input type="number" id="d-start" value="16" min="1" max="31">
+      <label class="fl">al</label>
+      <input type="number" id="d-end" value="31" min="1" max="31">
+      <button class="btn btn-red btn-sm" onclick="rerender()">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Actualizar
+      </button>
+    </div>
+    <div class="spacer"></div>
+  </div>
+
+  <div class="toolbar" id="main-toolbar">
+    <button class="btn btn-dark btn-sm" onclick="openAddModal()">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Agregar empleado
+    </button>
+    <div id="hora-toolbar" style="display:none;align-items:center;gap:6px">
+      <div class="tb-s"></div>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <label class="fl" style="color:#2E7D32">Horario:</label>
+      <input type="time" id="h-from" value="09:00">
+      <label class="fl">a</label>
+      <input type="time" id="h-to" value="17:00">
+      <button class="btn btn-sm" style="background:#2E7D32;color:#fff" onclick="applyHoraAll()">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        Aplicar a todos los días
+      </button>
+    </div>
+  </div>
+
+  <!-- Future schedules layer tabs (visible only in fut mode) -->
+  <div id="fut-layer-tabs" class="fut-layer-tabs" style="display:none">
+    <button class="btn btn-sm" style="margin:auto 8px auto 0;background:#0d47a1;color:#fff;font-size:10px;padding:3px 9px" onclick="switchTab('gen',document.getElementById('nav-gen-fake'))">
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nueva quincena
+    </button>
+    <div id="fut-tabs-list" style="display:flex;gap:0"></div>
+  </div>
+  <!-- Future area sub-tabs (Pista, Tienda, etc.) -->
+  <div id="fut-area-tabs" class="fut-area-tabs" style="display:none"></div>
+  <!-- Future quincena info bar -->
+  <div id="fut-q-bar" class="fut-q-bar" style="display:none"></div>
+
+  <div id="content"></div>
+</div>
+
+<!-- Context menu -->
+<div id="ctx-menu">
+  <div class="cxi" onclick="setS('T1')"><span class="cxd" style="background:#eee;border:1px solid #aaa"></span>T1 — Turno 1</div>
+  <div class="cxi" onclick="setS('T2')"><span class="cxd" style="background:#eee;border:1px solid #aaa"></span>T2 — Turno 2</div>
+  <div class="cxi" onclick="setS('T3')"><span class="cxd" style="background:#eee;border:1px solid #aaa"></span>T3 — Turno 3</div>
+  <div class="cxs"></div>
+  <div class="cxi" onclick="setS('LIBRE')"><span class="cxd" style="background:var(--libre-bg)"></span>Libre</div>
+  <div class="cxi" onclick="setS('VACA.')"><span class="cxd" style="background:var(--vaca-bg)"></span>Vacaciones</div>
+  <div class="cxs"></div>
+  <div class="cxi" onclick="setS('T2 TIENDA')"><span class="cxd" style="background:#FF8C00"></span>T2 Tienda</div>
+  <div class="cxi" onclick="setS('9-5PM')"><span class="cxd" style="background:#e3f2fd;border:1px solid #90caf9"></span>9-5PM</div>
+  <div id="ctx-tda" style="display:none"><div class="cxs"></div><div class="cxi" onclick="setS('TDA')"><span class="cxd" style="background:#fff8e1;border:1px solid #ffe082"></span>Tienda</div></div>
+  <div id="ctx-caf" style="display:none"><div class="cxs"></div><div class="cxi" onclick="setS('CAF')"><span class="cxd" style="background:#fff8e1;border:1px solid #FF6F00"></span>Cafetería</div></div>
+  <div class="cxs"></div>
+  <div class="cxi" onclick="clearCell()" style="color:#c00"><span class="cxd" style="background:#fff;border:1px solid #ccc"></span>Limpiar</div>
+</div>
+
+<!-- Add Employee -->
+<div class="modal-ov" id="add-modal">
+  <div class="modal">
+    <h2>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Agregar empleado
+    </h2>
+    <div class="mf"><label>Nombre</label>
+      <div class="acw"><input type="text" id="new-name" placeholder="Buscar o escribir nombre…" autocomplete="off" oninput="acSearch(this.value)">
+      <div class="acl" id="ac-list" style="display:none"></div></div>
+    </div>
+    <div class="mf"><label>Rol</label><select id="new-role"></select></div>
+    <div class="mf" id="mf-turno"><label>Turno</label><select id="new-turno"></select></div>
+    <div class="mf" id="mf-hora" style="display:none"><label>Horario (entrada – salida)</label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input type="time" id="new-hf" value="09:00" style="width:88px">
+        <span style="color:#888;font-size:12px">a</span>
+        <input type="time" id="new-ht" value="17:00" style="width:88px">
+      </div>
+    </div>
+    <div class="mf" id="mf-ds"><label>Estado inicial todos los días</label><select id="new-ds"></select></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('add-modal')">Cancelar</button>
+      <button class="btn btn-red" onclick="addEmp()">Agregar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Emp DB -->
+<div class="modal-ov" id="empdb-modal">
+  <div class="modal">
+    <h2>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      Base de empleados
+    </h2>
+    <p id="info" role="status">Directorio local · Los cambios no alteran horarios anteriores.</p>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px">
+      <input type="text" id="db-name" placeholder="Nombre completo" style="flex:2;min-width:120px;padding:6px 8px;border:1.5px solid #ccc;border-radius:5px;font-size:12px">
+      <select id="db-role" style="padding:6px 8px;border:1.5px solid #ccc;border-radius:5px;font-size:12px">
+        <option>JP</option><option>CAJ</option><option>AUX</option><option>NORMAL</option>
+      </select>
+      <button class="btn btn-dark btn-sm" id="db-submit" onclick="addToDB()">+ Agregar</button>
+      <button class="btn btn-outline btn-sm" hidden id="cancel" onclick="resetEdit()">Cancelar</button>
+    </div>
+    <input type="search" id="find" placeholder="Buscar nombre o cargo" oninput="renderDB()">
+    <div class="el" id="empdb-list"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline btn-sm" onclick="document.getElementById('import').click()">Importar HTML o JSON</button>
+      <input type="file" hidden id="import" accept=".html,.json">
+      <button class="btn btn-outline btn-sm" onclick="exportStaff()">Respaldar lista</button>
+      <button class="btn btn-dark btn-sm" onclick="closeModal('empdb-modal')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hora popup -->
+<div id="hora-pop">
+  <div style="font-size:11px;font-weight:700;color:#2E7D32;margin-bottom:7px;display:flex;align-items:center;gap:4px">
+    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    Editar horario del día
+  </div>
+  <div style="display:flex;gap:6px;align-items:center;margin-bottom:9px">
+    <input type="time" id="hp-f" style="width:83px">
+    <span style="color:#888;font-size:11px">a</span>
+    <input type="time" id="hp-t" style="width:83px">
+  </div>
+  <div style="display:flex;gap:6px;justify-content:flex-end">
+    <button class="btn btn-outline btn-sm" onclick="closeHoraPop()">✕</button>
+    <button class="btn btn-sm" style="background:#2E7D32;color:#fff" onclick="applyHoraPop()">Aplicar</button>
+  </div>
+  <div class="hp-presets" id="hp-presets"></div>
+</div>
+
+<script src="js/atlas.js"></script>
+<script src="js/personal.js"></script>
 </body>
 </html>
